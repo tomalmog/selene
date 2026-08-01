@@ -1,28 +1,34 @@
 # Selene: demo script & submission kit
 
-## The pitch (60 seconds, use for video voiceover AND live presentation)
+## The pitch (45 seconds, use for video voiceover AND live presentation)
 
-> Selene is continuous health monitoring for women. We help women understand
-> their bodies. A woman's hormones, ovaries, and cysts change dramatically
-> across her cycle, but medicine measures them in one-off snapshots read
-> against population averages. That's why conditions affecting 1 in 10 women,
-> like PCOS and endometriosis, take years to diagnose, and why the standard of
-> care for an ovarian cyst is "come back in 3 months and we'll see." The
-> hardware to fix this finally exists, at-home ultrasound devices and hormone
-> tests, but the intelligence layer doesn't. With Selene, a woman scans and
-> tests at home in minutes, guided by voice, and every result is interpreted
-> against her cycle and her own baseline. The app tells her in plain language
-> what's normal, catches what isn't, like a cyst that persists and grows
-> instead of resolving on its own, and sends her to a doctor only when it
-> matters, carrying a complete longitudinal record her OB/GYN can actually
-> use. Continuous glucose monitoring transformed diabetes care; Selene is
-> doing the same for the half of the population medicine measures least.
+> Selene is the data layer for women's health.
+>
+> A hardware wave just arrived. The FDA authorized the first home ultrasound
+> in November; the US rollout began this year. Smart rings track temperature
+> and heart rate every night. These devices collect data. None of them help a
+> woman understand what is happening in her body.
+>
+> The gap is expensive. When an ultrasound finds a cyst today, the standard of
+> care is "come back in 3 months." In that window it can grow and twist the
+> ovary, and torsion can cost her the ovary and her fertility. Endometriosis
+> takes 7 years on average to diagnose. PCOS affects 1 in 10 women and still
+> gets missed, because a single test cannot be separated from normal cycle
+> variation. The signal only exists in frequent data.
+>
+> Selene fuses the new device streams: home ultrasound, hormone strips, ring
+> temperature and heart rate, into one FHIR record on Medplum. It reads every
+> value against her own cycle and her own baseline, catches the pattern that
+> matters, like a cyst that persists and grows instead of resolving, and hands
+> her doctor a longitudinal record instead of a snapshot.
+>
+> The devices exist. The data layer does not. That is Selene.
 
 ## 60-second video (shot list. Record with QuickTime screen recording, phone frame fills screen)
 
 | Time | Shot | Say |
 |------|------|-----|
-| 0:00–0:18 | Scan tab: tap Start guided scan. LET THE APP'S OWN VOICE PLAY (sound on): setup diagrams → spoken steering → capture with calipers | Only one line from you, over the intro: "This is Selene. A phone ultrasound, and an agent that talks you through scanning yourself at home." Then let Selene's voice carry it. |
+| 0:00–0:18 | Scan tab: tap Start guided scan. LET THE APP'S OWN VOICE PLAY (sound on): setup diagrams → spoken steering → capture with calipers | Only one line from you, over the intro: "This is Selene, the data layer for women's health. Home ultrasounds and smart rings just arrived. Selene is what makes their data mean something." Then let Selene's voice carry it. |
 | 0:18–0:30 | Trends screen, point at cyst chart | "Six months of home scans. The green cysts? Normal. They come and go with her cycle. Doctors can't tell them apart from one scan. Selene watches them over time." |
 | 0:30–0:38 | Same chart, trace the red line | "This one is different. It survived her period and kept growing. The standard of care is 'come back in 3 months.' Selene caught it in June." |
 | 0:38–0:46 | Insights alert card → tap Prepare doctor visit | "Selene explains it calmly, and only sends her to the doctor when it actually matters." |
@@ -44,18 +50,21 @@ Post UNLISTED→PUBLIC on YouTube ASAP. People's Choice counts views at 5:00pm.
 
 ## Submission form blurb (short)
 
-Selene is continuous health monitoring for women, built on Medplum. Home
-ultrasound + hormone tests generate daily FHIR observations; Selene's engine
-interprets every result against the user's cycle and personal baseline instead
-of population averages. It distinguishes normal functional ovarian cysts from
-dangerous persistent ones by watching them across cycles, catching in weeks
-what "come back in 3 months" misses, and generates a doctor-ready FHIR
-referral so clinicians see six months of context instead of one snapshot.
-Fewer unnecessary appointments, earlier real ones. Every data point is a
-LOINC-coded FHIR resource in Medplum (1,100+ seeded and written live from the
-app); a Medplum Bot watches incoming scans server-side and raises a Flag +
-urgent ServiceRequest referral when a cyst breaks its pattern. Voice check-ins
-and voice-guided scanning via Deepgram.
+Selene is the data layer for women's health, built on Medplum. A hardware wave
+just arrived (FDA-authorized home ultrasound, smart rings, at-home hormone
+strips) but the devices only collect data; they don't help women understand
+their bodies. Selene fuses those streams into one LOINC-coded FHIR record on
+Medplum (1,400+ observations, seeded and written live from the app) and reads
+every value against the user's own cycle and baseline. That is how it
+distinguishes a normal functional cyst from a dangerous persistent one by
+watching it across cycles, catching in weeks what "come back in 3 months"
+misses (PCOS: 1 in 10 women, endometriosis: 7 years to diagnosis on average;
+both hide in single-snapshot testing). The voice agent (Deepgram) talks her
+through scanning herself at home; the analysis engine flags pattern breaks
+and generates a doctor-ready FHIR referral bundle so clinicians see six
+months of context instead of one snapshot. A Medplum Bot mirrors the
+classification server-side, raising a Flag and an urgent ServiceRequest when
+a cyst stops behaving.
 
 ## Sponsor usage (judging criterion #2)
 
@@ -68,7 +77,14 @@ and voice-guided scanning via Deepgram.
 
 ## Key numbers for Q&A
 
-- 1 in 10 women affected by PCOS; ~1 in 10 by endometriosis; both take years to diagnose.
-- Demo dataset: 180 days, 6 cycles, 1,097 observations, 2 cyst storylines.
-- Flag fired June 10, about 7 weeks before a "3-month follow-up" would even happen.
-- Home ultrasound exists today (Pulsenmore, phone-based, cleared for home use).
+- 1 in 10 women affected by PCOS; ~1 in 10 by endometriosis. Endometriosis
+  takes ~7 years on average to diagnose.
+- Ovarian torsion is a surgical emergency; a lost ovary means lost fertility
+  on that side. The "3-month follow-up" window is exactly where the risk sits.
+- Demo dataset: 180 days, 6 cycles, 1,400+ FHIR observations (hormones, serial
+  ultrasound, ring temperature + resting HR), 2 cyst storylines.
+- Flag fired June 10, about 7 weeks before a "3-month follow-up" would happen.
+- Pulsenmore: FDA De Novo authorization Nov 2025, US rollout began Q1 2026,
+  200,000+ home scans internationally. Self-scan vs clinic agreement ρ=0.86.
+- Ring temperature is biphasic (+0.5-0.6°F after ovulation): third independent
+  ovulation signal alongside LH surge and cycle timing.
