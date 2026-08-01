@@ -39,6 +39,12 @@ function dayToObservations(patientRef: string, r: DayRecord): Observation[] {
       { system: LOINC, code: '8310-5', display: 'Basal body temperature' },
       { ...qty(r.bbt, '°F'), method: { text: 'Smart ring, nightly basal (Selene)' } },
     ),
+    obs(
+      patientRef,
+      r.date,
+      { system: LOINC, code: '40443-4', display: 'Heart rate, resting' },
+      { ...qty(r.rhr, 'bpm'), method: { text: 'Smart ring, nightly (Selene)' } },
+    ),
     obs(patientRef, r.date, { system: LOINC, code: '2243-4', display: 'Estradiol' }, qty(r.estradiol, 'pg/mL')),
     obs(patientRef, r.date, { system: LOINC, code: '10501-5', display: 'Luteinizing hormone' }, qty(r.lh, 'IU/L')),
     obs(patientRef, r.date, { system: LOINC, code: '15067-2', display: 'Follitropin (FSH)' }, qty(r.fsh, 'IU/L')),
@@ -130,13 +136,18 @@ async function main() {
     identifier: `${IDENTIFIER_SYSTEM}|${PATIENT_IDENTIFIER}`,
   });
 
-  if (patient && process.argv.includes('--bbt-only')) {
-    // Additive: backfill only the smart-ring temperature series, no wipe.
+  const onlyCode = process.argv.includes('--bbt-only')
+    ? '8310-5'
+    : process.argv.includes('--rhr-only')
+      ? '40443-4'
+      : null;
+  if (patient && onlyCode) {
+    // Additive: backfill a single ring series, no wipe.
     const patientRef = `Patient/${patient.id}`;
     const bbtObs = generateHistory()
       .flatMap((r) => dayToObservations(patientRef, r))
-      .filter((o) => o.code?.coding?.[0]?.code === '8310-5');
-    console.log(`Uploading ${bbtObs.length} BBT observations…`);
+      .filter((o) => o.code?.coding?.[0]?.code === onlyCode);
+    console.log(`Uploading ${bbtObs.length} ring observations (${onlyCode})…`);
     for (let i = 0; i < bbtObs.length; i += 100) {
       await executeBatchWithRetry(
         medplum,

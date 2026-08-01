@@ -104,12 +104,29 @@ export default function Today() {
     const past = records.slice(0, idx + 1);
     const insights = generateInsights(records).filter((i) => i.date <= today.date);
     const episodes = findCystEpisodes(past);
-    return { today, yesterday, insights, episodes };
+
+    // Her follicular baseline (days 6-11) for the ring's nightly readings.
+    const follicular = records.filter((r) => r.cycleDay >= 6 && r.cycleDay <= 11 && r.bbt > 0);
+    const mean = (vals: number[]) => vals.reduce((s, v) => s + v, 0) / Math.max(1, vals.length);
+    const baseTemp = mean(follicular.map((r) => r.bbt));
+    const baseRhr = mean(follicular.map((r) => r.rhr));
+
+    // Period prediction from her own average cycle length.
+    const maxDay = new Map<number, number>();
+    for (const r of records) {
+      maxDay.set(r.cycleIndex, Math.max(maxDay.get(r.cycleIndex) ?? 0, r.cycleDay));
+    }
+    const avgCycle = Math.round(mean([...maxDay.values()]));
+    const periodInDays = Math.max(0, avgCycle - today.cycleDay);
+
+    return { today, yesterday, insights, episodes, baseTemp, baseRhr, periodInDays };
   }, [selene]);
 
   if (!selene || !derived) return null;
 
-  const { today, insights, episodes } = derived;
+  const { today, insights, episodes, baseTemp, baseRhr, periodInDays } = derived;
+  const tempDelta = today.bbt > 0 ? today.bbt - baseTemp : 0;
+  const rhrDelta = today.rhr > 0 ? Math.round(today.rhr - baseRhr) : 0;
   const hasAlert = insights.some((i) => i.severity === 'alert');
   const latest = insights[insights.length - 1];
   const firstName = selene.data.patientName.split(' ')[0];
@@ -141,6 +158,42 @@ export default function Today() {
       </p>
 
       <CycleBar cycleDay={today.cycleDay} />
+      <p className="muted" style={{ fontSize: 12.5, margin: '-8px 0 14px' }}>
+        {today.menses
+          ? `Day ${today.cycleDay} of your period.`
+          : periodInDays <= 1
+            ? 'Period expected today or tomorrow.'
+            : `Period expected in about ${periodInDays} days.`}
+      </p>
+
+      {today.bbt > 0 && (
+        <div className="card">
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <div className="eyebrow">LAST NIGHT · SMART RING</div>
+            <span className="pill info">{phaseOf(today.cycleDay).toLowerCase()} pattern</span>
+          </div>
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, marginTop: 10 }}>
+            <div>
+              <div style={{ fontFamily: 'var(--font-display)', fontSize: 24, lineHeight: 1.2 }}>
+                {today.bbt.toFixed(1)}°F
+              </div>
+              <div className="muted" style={{ fontSize: 12 }}>
+                basal temp · {tempDelta >= 0 ? '+' : ''}
+                {tempDelta.toFixed(1)}° vs follicular
+              </div>
+            </div>
+            <div>
+              <div style={{ fontFamily: 'var(--font-display)', fontSize: 24, lineHeight: 1.2 }}>
+                {today.rhr} bpm
+              </div>
+              <div className="muted" style={{ fontSize: 12 }}>
+                resting HR · {rhrDelta >= 0 ? '+' : ''}
+                {rhrDelta} vs follicular
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
 
       {today.cysts.map((c) => (
         <CystCard key={c.side} side={c.side} sizeCm={c.sizeCm} episode={episodeFor(c.side)} />

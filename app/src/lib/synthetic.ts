@@ -16,6 +16,7 @@ export interface DayRecord {
   fsh: number; // IU/L
   progesterone: number; // ng/mL
   bbt: number; // °F, basal body temperature from smart ring
+  rhr: number; // bpm, nightly resting heart rate from smart ring
   symptoms: string[];
   cysts: CystReading[];
 }
@@ -49,6 +50,17 @@ function basalTemp(cycleDay: number, cycleLen: number): number {
   }
   if (cycleDay >= cycleLen - 1 || cycleDay <= 1) base = 97.35;
   return Math.round((base + (bbtRng() * 2 - 1) * 0.1) * 100) / 100;
+}
+
+// Nightly resting heart rate rises a few bpm through the luteal phase.
+const rhrRng = makeRng(20260213);
+function restingHr(cycleDay: number, cycleLen: number): number {
+  const ovulationDay = Math.round((13 / 28) * cycleLen);
+  let base = 58;
+  if (cycleDay > ovulationDay) {
+    base += 3.5 * Math.min(1, (cycleDay - ovulationDay) / 6);
+  }
+  return Math.round(base + (rhrRng() * 2 - 1) * 1.4);
 }
 
 // Rough physiological hormone shapes across a cycle, normalized to cycle length.
@@ -145,6 +157,7 @@ export function generateHistory(): DayRecord[] {
         menses,
         ...h,
         bbt: basalTemp(d, len),
+        rhr: restingHr(d, len),
         symptoms,
         cysts,
       });
