@@ -1,16 +1,10 @@
-import { useEffect, useState, type CSSProperties } from 'react';
+import { useState, type CSSProperties } from 'react';
 import { Line, LineChart, ResponsiveContainer, XAxis, YAxis } from 'recharts';
 import { useSelene } from '../lib/DataContext';
 import { medplum } from '../lib/data';
 import { detectOvulations, findCystEpisodes } from '../lib/analysis';
-import {
-  buildReferralBundle,
-  connectProvider,
-  downloadJson,
-  getCareProvider,
-  shareWithProvider,
-} from '../lib/fhirExport';
-import { shareSession } from '../lib/scanSession';
+import { buildReferralBundle, connectProvider, downloadJson, shareWithProvider } from '../lib/fhirExport';
+import { careSession, shareSession } from '../lib/scanSession';
 import type { DayRecord } from '../lib/synthetic';
 
 function fmtDate(iso: string, withYear = false): string {
@@ -52,25 +46,9 @@ export default function Report() {
   const [sharedWith, setSharedWith] = useState<string | null>(shareSession.sharedWith);
   const [downloading, setDownloading] = useState(false);
   const [downloaded, setDownloaded] = useState(false);
-  const [careName, setCareName] = useState<string | null>(null);
-  const [careLoaded, setCareLoaded] = useState(false);
+  const [careName, setCareName] = useState<string | null>(careSession.provider);
   const [typedProvider, setTypedProvider] = useState('');
   const [connecting, setConnecting] = useState(false);
-
-  useEffect(() => {
-    if (!selene) return;
-    let alive = true;
-    getCareProvider(medplum, selene.data)
-      .then((name) => {
-        if (alive) setCareName(name);
-      })
-      .finally(() => {
-        if (alive) setCareLoaded(true);
-      });
-    return () => {
-      alive = false;
-    };
-  }, [selene]);
 
   if (!selene) return null;
 
@@ -256,8 +234,7 @@ export default function Report() {
         </p>
       </div>
 
-      {careLoaded && (
-        <div className="card">
+      <div className="card">
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <div className="eyebrow">YOUR CARE TEAM</div>
             {careName && <span className="pill good">connected</span>}
@@ -299,6 +276,7 @@ export default function Report() {
                     try {
                       const name = await connectProvider(medplum, data, typedProvider);
                       setCareName(name);
+                      careSession.provider = name;
                     } finally {
                       setConnecting(false);
                     }
@@ -309,8 +287,7 @@ export default function Report() {
               </div>
             </>
           )}
-        </div>
-      )}
+      </div>
 
       <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginTop: 8 }}>
         {sharedWith ? (
@@ -326,8 +303,17 @@ export default function Report() {
             </p>
           </div>
         ) : (
-          <button className="btn" disabled={sharing} onClick={onShare}>
-            {sharing ? 'Sending to your OB/GYN…' : 'Share with your OB/GYN'}
+          <button
+            className="btn"
+            disabled={sharing || !careName}
+            style={{ opacity: careName ? 1 : 0.4 }}
+            onClick={onShare}
+          >
+            {sharing
+              ? 'Sending to your OB/GYN…'
+              : careName
+                ? `Share with ${careName}`
+                : 'Connect your OB/GYN to share'}
           </button>
         )}
         <button className="btn secondary" disabled={downloading} onClick={onDownload}>
