@@ -100,7 +100,7 @@ h3 {
 .screen {
   flex: 1;
   overflow-y: auto;
-  padding: 26px 22px 100px;
+  padding: 48px 22px 100px;
   scrollbar-width: none;
 }
 .screen::-webkit-scrollbar {

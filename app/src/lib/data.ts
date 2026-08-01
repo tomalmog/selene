@@ -86,22 +86,18 @@ async function loadFromMedplum(): Promise<SeleneData> {
   if (!patient) throw new Error('Demo patient not found — run scripts/seed.ts first');
 
   const byDate = new Map<string, DayRecord>();
-  let offset = 0;
-  const PAGE = 1000;
-  for (;;) {
-    const page = await medplum.searchResources('Observation', {
-      subject: `Patient/${patient.id}`,
-      _count: String(PAGE),
-      _offset: String(offset),
-    });
+  // Cursor pagination via bundle next links — offset paging drops records when
+  // many observations share a timestamp and ties split across page boundaries.
+  for await (const page of medplum.searchResourcePages('Observation', {
+    subject: `Patient/${patient.id}`,
+    _count: '500',
+  })) {
     for (const obs of page) {
       const date = obs.effectiveDateTime?.slice(0, 10);
       if (!date) continue;
       if (!byDate.has(date)) byDate.set(date, blankDay(date));
       applyObservation(byDate.get(date)!, obs);
     }
-    if (page.length < PAGE) break;
-    offset += PAGE;
   }
 
   const records = [...byDate.values()].sort((a, b) => a.date.localeCompare(b.date));

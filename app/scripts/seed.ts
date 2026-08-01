@@ -79,6 +79,36 @@ function dayToObservations(patientRef: string, r: DayRecord): Observation[] {
   return out;
 }
 
+const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+// Medplum's rate limiter fails individual batch entries with 429 — a batch can
+// "succeed" while most of its entries didn't. Check every entry and retry.
+async function executeBatchWithRetry(
+  medplum: MedplumClient,
+  entries: BundleEntry[],
+): Promise<void> {
+  let pending = entries;
+  for (;;) {
+    let result: Bundle | undefined;
+    try {
+      result = await medplum.executeBatch({ resourceType: 'Bundle', type: 'batch', entry: pending });
+    } catch {
+      console.log('  whole batch rejected (rate limit) — waiting 65s…');
+      await wait(65_000);
+      continue;
+    }
+    const failed: BundleEntry[] = [];
+    result.entry?.forEach((e, i) => {
+      const status = e.response?.status ?? '';
+      if (!status.startsWith('2')) failed.push(pending[i]);
+    });
+    if (failed.length === 0) return;
+    console.log(`  ${failed.length}/${pending.length} entries failed (rate limit) — waiting 65s…`);
+    await wait(65_000);
+    pending = failed;
+  }
+}
+
 async function main() {
   const clientId = process.env.MEDPLUM_CLIENT_ID;
   const clientSecret = process.env.MEDPLUM_CLIENT_SECRET;
@@ -96,16 +126,21 @@ async function main() {
 
   if (patient && process.argv.includes('--force')) {
     console.log('Deleting existing demo observations…');
-    let existing = await medplum.searchResources('Observation', {
+    const ids: string[] = [];
+    for await (const page of medplum.searchResourcePages('Observation', {
       subject: `Patient/${patient.id}`,
       _count: '500',
-    });
-    while (existing.length > 0) {
-      await Promise.all(existing.map((o) => medplum.deleteResource('Observation', o.id as string)));
-      existing = await medplum.searchResources('Observation', {
-        subject: `Patient/${patient.id}`,
-        _count: '500',
-      });
+      _elements: 'id',
+    })) {
+      ids.push(...page.map((o) => o.id as string));
+    }
+    console.log(`  ${ids.length} to delete`);
+    for (let i = 0; i < ids.length; i += 100) {
+      await executeBatchWithRetry(
+        medplum,
+        ids.slice(i, i + 100).map((id) => ({ request: { method: 'DELETE', url: `Observation/${id}` } })),
+      );
+      console.log(`  deleted ${Math.min(i + 100, ids.length)}/${ids.length}`);
     }
   } else if (patient) {
     const count = await medplum.search('Observation', {
@@ -139,11 +174,14 @@ async function main() {
       resource,
       request: { method: 'POST', url: 'Observation' },
     }));
-    const bundle: Bundle = { resourceType: 'Bundle', type: 'batch', entry: entries };
-    await medplum.executeBatch(bundle);
+    await executeBatchWithRetry(medplum, entries);
     console.log(`  ${Math.min(i + CHUNK, all.length)}/${all.length}`);
   }
-  console.log('Done. Patient:', patientRef);
+  const finalCount = await medplum.search('Observation', {
+    subject: `Patient/${patient.id}`,
+    _summary: 'count',
+  });
+  console.log(`Done. Patient: ${patientRef} — server now has ${finalCount.total} observations (expected ${all.length}).`);
 }
 
 main().catch((err) => {
