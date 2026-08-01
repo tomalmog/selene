@@ -117,7 +117,7 @@ export default function Today() {
     episodes.find((ep) => ep.side === side && ep.startDate <= today.date && today.date <= ep.endDate);
 
   return (
-    <div>
+    <div style={{ display: 'flex', flexDirection: 'column', minHeight: '100%' }}>
       <div className="eyebrow accent">
         DAY {today.cycleDay} · {phaseOf(today.cycleDay)} PHASE
       </div>
@@ -175,6 +175,7 @@ export default function Today() {
         </Link>
       )}
 
+      <div style={{ flex: 1 }} />
       <Link to="/scan" className="btn" style={{ display: 'block', marginTop: 6 }}>
         Start today's scan
       </Link>

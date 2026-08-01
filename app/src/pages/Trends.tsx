@@ -117,10 +117,19 @@ export default function Trends() {
   const axisTick = { fontSize: 11, fill: c.inkSoft };
 
   // ---- Cyst chart data ----
+  // Series are behavior-based, not side-based: functional cysts appear on
+  // either ovary (following ovulation) and resolve; the persistent one doesn't.
+  const episodes = findCystEpisodes(records);
+  const functionalByDate = new Map<string, number>();
+  const persistentByDate = new Map<string, number>();
+  for (const ep of episodes) {
+    const target = ep.classification === 'concerning' ? persistentByDate : functionalByDate;
+    for (const r of ep.readings) target.set(r.date, r.sizeCm);
+  }
   const cystData = records.map((r) => ({
     date: r.date,
-    right: r.cysts.find((k) => k.side === 'right')?.sizeCm ?? null,
-    left: r.cysts.find((k) => k.side === 'left')?.sizeCm ?? null,
+    functional: functionalByDate.get(r.date) ?? null,
+    persistent: persistentByDate.get(r.date) ?? null,
   }));
 
   const mensesBands: { x1: string; x2: string }[] = [];
@@ -137,7 +146,7 @@ export default function Trends() {
     .filter((r, i) => i > 0 && r.date.slice(0, 7) !== records[i - 1].date.slice(0, 7))
     .map((r) => r.date);
 
-  const flagged = findCystEpisodes(records).find((e) => e.classification === 'concerning');
+  const flagged = episodes.find((e) => e.classification === 'concerning');
   const flaggedSince = flagged
     ? new Date(flagged.startDate + 'T00:00:00Z').toLocaleDateString('en-US', {
         month: 'long',
@@ -186,8 +195,8 @@ export default function Trends() {
         <div className="eyebrow">Home ultrasound · daily</div>
         <h3 style={{ marginTop: 4 }}>Ovarian cysts</h3>
         <div style={{ display: 'flex', gap: 16, margin: '6px 0 10px' }}>
-          <LegendDot color={c.good} label="Right ovary" />
-          <LegendDot color={c.alert} label="Left ovary" />
+          <LegendDot color={c.good} label="Functional · resolves" />
+          <LegendDot color={c.alert} label="Persistent · growing" />
         </div>
         <ResponsiveContainer width="100%" height={220}>
           <LineChart data={cystData} margin={{ top: 6, right: 6, bottom: 0, left: -22 }}>
@@ -226,10 +235,13 @@ export default function Trends() {
             <Tooltip
               {...tooltipProps}
               labelFormatter={(d) => fmtDate(String(d))}
-              formatter={(v, name) => [`${v} cm`, name === 'right' ? 'Right ovary' : 'Left ovary']}
+              formatter={(v, name) => [
+                `${v} cm`,
+                name === 'functional' ? 'Functional cyst' : 'Persistent cyst',
+              ]}
             />
             <Line
-              dataKey="right"
+              dataKey="functional"
               stroke={c.good}
               strokeWidth={1.8}
               dot={false}
@@ -237,7 +249,7 @@ export default function Trends() {
               connectNulls={false}
             />
             <Line
-              dataKey="left"
+              dataKey="persistent"
               stroke={c.alert}
               strokeWidth={1.8}
               dot={false}
@@ -247,10 +259,11 @@ export default function Trends() {
           </LineChart>
         </ResponsiveContainer>
         <p className="muted" style={{ marginTop: 8 }}>
-          Cysts on your right ovary appear with ovulation and clear by your period, every cycle.
+          The green hills are functional cysts: they form around ovulation, on either ovary, and
+          clear by your period. Every one of yours has.
           {flagged
-            ? ` The left one didn't. It has grown from ${flagged.firstSizeCm} to ${flagged.lastSizeCm} cm since ${flaggedSince}.`
-            : ' The left one has not followed that pattern.'}
+            ? ` The red one is different. It appeared on your ${flagged.side} ovary in ${flaggedSince}, never resolved, and has grown from ${flagged.firstSizeCm} to ${flagged.lastSizeCm} cm.`
+            : ''}
         </p>
       </div>
 

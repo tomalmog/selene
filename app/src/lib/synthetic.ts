@@ -82,6 +82,11 @@ export function generateHistory(): DayRecord[] {
   let pathSize = 1.8;
   let dayCursor = new Date(DEMO_START_DATE + 'T00:00:00Z');
 
+  // Functional cysts follow ovulation, which alternates sides irregularly.
+  // Once the pathological cyst occupies the left ovary (cycle 3 on), keep the
+  // functional one on the right so each side has at most one reading per day.
+  const functionalSides: ('left' | 'right')[] = ['right', 'left', 'right', 'right', 'right', 'right'];
+
   for (let c = 0; c < CYCLE_COUNT; c++) {
     const len = cycleLengths[c];
     for (let d = 1; d <= len; d++) {
@@ -94,11 +99,11 @@ export function generateHistory(): DayRecord[] {
 
       const cysts: CystReading[] = [];
 
-      // Functional cyst (right ovary): grows day 8-15, ruptures/resolves after.
+      // Functional cyst: grows day 8-15, ruptures/resolves after.
       if (d >= 8 && d <= 16) {
         const growth = Math.min(1, (d - 8) / 6);
         cysts.push({
-          side: 'right',
+          side: functionalSides[c],
           sizeCm: Math.round(noise(0.8 + 1.6 * growth, 0.06) * 10) / 10,
         });
       }
