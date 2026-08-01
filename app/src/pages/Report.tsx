@@ -60,7 +60,7 @@ export default function Report() {
 
   const preparedLine = `Prepared ${fmtDate(new Date().toISOString().slice(0, 10), true)} · ${data.patientName}, 29 · Cycle day ${today.cycleDay}`;
 
-  // Menses windows the cyst survived — the core of the referral rationale.
+  // Menses windows the cyst survived: the core of the referral rationale.
   const mensesCycles = concerning
     ? new Set(
         concerning.readings
@@ -96,7 +96,7 @@ export default function Report() {
               measuring {concerning.lastSizeCm.toFixed(1)} cm (from{' '}
               {concerning.firstSizeCm.toFixed(1)} cm at first detection). The cyst has
               persisted through menstruation across {mensesCycles} cycle
-              {mensesCycles === 1 ? '' : 's'} with steady serial growth — a pattern
+              {mensesCycles === 1 ? '' : 's'} with steady serial growth, a pattern
               inconsistent with a functional cyst. Recommend clinical evaluation.
             </p>
           </div>
@@ -133,7 +133,7 @@ export default function Report() {
                     <td style={cellStyle}>{fmtDate(r.date)}</td>
                     <td style={{ ...cellStyle, textAlign: 'right' }}>{r.sizeCm.toFixed(1)}</td>
                     <td style={{ ...cellStyle, textAlign: 'right', color: 'var(--ink-soft)' }}>
-                      {byDate.get(r.date)?.cycleDay ?? '—'}
+                      {byDate.get(r.date)?.cycleDay ?? '·'}
                     </td>
                   </tr>
                 ))}

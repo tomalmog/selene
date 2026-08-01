@@ -1,4 +1,4 @@
-// Procedural B-mode ultrasound rendering — pure canvas, no libraries.
+// Procedural B-mode ultrasound rendering: pure canvas, no libraries.
 // Fakes a transvaginal left-ovary view: sector scan, speckle noise, depth
 // gradient, tissue layers, an anechoic cyst with posterior acoustic
 // enhancement, and measurement calipers. Freeze-frame when scanning=false.
@@ -155,7 +155,7 @@ export default function UltrasoundView({ sizeCm, scanning }: UltrasoundViewProps
       ctx.fillText('68 bpm', 10, H - 9);
       ctx.textAlign = 'right';
       ctx.fillText('SELENE HOME US', W - 10, 15);
-      // Depth scale down the right edge: 0—2—4—6 cm.
+      // Depth scale down the right edge: 0-2-4-6 cm.
       const perCm = (R_MAX - R_MIN) / 6;
       for (let cm = 0; cm <= 6; cm += 2) {
         const y = AY + R_MIN + cm * perCm;

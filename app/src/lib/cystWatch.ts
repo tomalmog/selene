@@ -2,7 +2,7 @@
 // Runs after each saved scan: if the cyst pattern is concerning, raises a Flag
 // and drafts an urgent ultrasound referral in the patient's Medplum record.
 // (The server-side Bot does the same via Subscription once the project has the
-// "bots" feature enabled — this keeps the demo working either way.)
+// "bots" feature enabled: this keeps the demo working either way.)
 import { MedplumClient } from '@medplum/core';
 import type { Flag, ServiceRequest } from '@medplum/fhirtypes';
 
@@ -62,7 +62,7 @@ export async function runCystWatch(
     category: [{ text: 'Clinical' }],
     code: {
       coding: [{ system: SELENE, code: 'persistent-growing-cyst', display: 'Persistent growing ovarian cyst' }],
-      text: `${sideText}: cyst persisted through menses and grew ${first.size} → ${last.size} cm — inconsistent with functional cyst`,
+      text: `${sideText}: cyst persisted through menses and grew ${first.size} to ${last.size} cm. Inconsistent with a functional cyst.`,
     },
     subject: { reference: patientRef },
   });
@@ -75,7 +75,7 @@ export async function runCystWatch(
     subject: { reference: patientRef },
     code: {
       coding: [{ system: 'http://loinc.org', code: '76856-7', display: 'US Pelvis transvaginal' }],
-      text: `Formal pelvic ultrasound — evaluate persistent growing ${sideText.toLowerCase()} cyst`,
+      text: `Formal pelvic ultrasound to evaluate persistent growing ${sideText.toLowerCase()} cyst`,
     },
     reasonReference: [{ reference: `Flag/${flag.id}` }],
     note: [

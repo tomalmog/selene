@@ -26,6 +26,11 @@ Every screen must follow this. When in doubt: remove, don't add.
   (font-display, 26-34px), then one gray caption line.
 - `.muted` for supporting copy. Keep copy short, warm, plain-language. No jargon,
   no exclamation marks, no emoji.
+- NEVER use em dashes (—) anywhere in UI copy, code comments, or docs. They read
+  as AI-generated. Use a period, comma, or colon instead.
+- `.pill` chips are hairline-bordered uppercase micro-labels with a small colored
+  status dot (no tinted backgrounds). Toggle buttons are NOT pills: selected =
+  solid ink, unselected = hairline outline.
 
 ## Charts (Recharts)
 

@@ -76,7 +76,7 @@ export function generateHistory(): DayRecord[] {
 
   // Pathological cyst: appears in cycle 3 (0-based), persists and grows through
   // the end of the data. Functional cysts: appear mid-cycle on the right ovary,
-  // resolve before menses — every cycle.
+  // resolve before menses: every cycle.
   const pathStartCycle = 3;
   const pathStartDay = 9;
   let pathSize = 1.8;
@@ -132,7 +132,7 @@ export function generateHistory(): DayRecord[] {
 }
 
 // The moment the app flags the left cyst: it has persisted through a full
-// menses and kept growing — that is not the functional pattern.
+// menses and kept growing: that is not the functional pattern.
 export function findFlagDate(records: DayRecord[]): string {
   const firstLeft = records.find((r) => r.cysts.some((c) => c.side === 'left'));
   if (!firstLeft) return records[records.length - 1].date;

@@ -147,7 +147,7 @@ export function generateInsights(records: DayRecord[]): Insight[] {
       date,
       severity: 'info',
       title: 'Ovulation detected',
-      body: 'Your LH surged — an egg was likely released today. This matches your usual pattern.',
+      body: 'Your LH surged, and an egg was likely released today. This matches your usual pattern.',
     });
   }
 
@@ -158,13 +158,13 @@ export function generateInsights(records: DayRecord[]): Insight[] {
         date: ep.startDate,
         severity: 'info',
         title: `Small cyst on your ${sideLabel}`,
-        body: `A ${ep.maxSizeCm} cm cyst appeared mid-cycle. This is the pattern of a functional cyst — a normal part of ovulation. Selene is watching it; no action needed.`,
+        body: `A ${ep.maxSizeCm} cm cyst appeared mid-cycle. This is the pattern of a functional cyst, a normal part of ovulation. Selene is watching it; no action needed.`,
       });
       insights.push({
         date: ep.endDate,
         severity: 'good',
         title: `That ${sideLabel} cyst resolved on its own`,
-        body: `Exactly as expected for a functional cyst — it appeared with ovulation and cleared before your period. No doctor visit needed.`,
+        body: `Exactly as expected for a functional cyst: it appeared with ovulation and cleared before your period. No doctor visit needed.`,
       });
     }
     if (ep.classification === 'concerning') {
@@ -179,14 +179,14 @@ export function generateInsights(records: DayRecord[]): Insight[] {
         date: ep.startDate,
         severity: 'warn',
         title: `New cyst on your ${sideLabel}`,
-        body: `A ${ep.firstSizeCm} cm cyst appeared. Most cysts like this resolve within a cycle — Selene will track it daily.`,
+        body: `A ${ep.firstSizeCm} cm cyst appeared. Most cysts like this resolve within a cycle. Selene will track it daily.`,
       });
       insights.push({
         date: flagReading.date,
         severity: 'alert',
         title: `This ${sideLabel} cyst is not following the normal pattern`,
-        body: `Unlike your previous cysts, this one persisted through your period and has grown from ${ep.firstSizeCm} cm to ${flagReading.sizeCm} cm. Functional cysts don't do that. This is worth showing to a doctor — early, not in 3 months.`,
-        action: 'Book an OB/GYN visit and bring your Selene report — it has the full growth timeline.',
+        body: `Unlike your previous cysts, this one persisted through your period and has grown from ${ep.firstSizeCm} cm to ${flagReading.sizeCm} cm. Functional cysts don't do that. This is worth showing to a doctor early, not in 3 months.`,
+        action: 'Book an OB/GYN visit and bring your Selene report. It has the full growth timeline.',
       });
     }
   }

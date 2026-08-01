@@ -13,13 +13,13 @@ const GUIDANCE = [
   'Apply a little gel and place the phone low on your left side.',
   'A little to the left…',
   'Slight angle down… hold still.',
-  'There — capturing.',
+  'There. Capturing.',
 ];
 
 const SETUP_STEPS = [
   'Slide your phone into the Pulsenmore-style cradle',
   'Apply the gel patch to your lower abdomen',
-  "Follow my voice — I'll tell you where to move",
+  "Follow my voice. I'll tell you where to move",
 ];
 
 const PROBES: { name: string; pill: string; pillClass: string; caption?: string }[] = [
@@ -122,7 +122,7 @@ export default function Scan() {
         </h1>
         <p className="page-sub">
           {savedCount} new FHIR observation{savedCount === 1 ? '' : 's'}
-          {data.source === 'medplum' ? ' written to Medplum' : ' recorded'} — LOINC-coded, cycle-tagged,
+          {data.source === 'medplum' ? ' written to Medplum' : ' recorded'}. LOINC-coded, cycle-tagged,
           and part of your permanent longitudinal record.
         </p>
         {watch?.flagged ? (
@@ -134,16 +134,16 @@ export default function Scan() {
             <p className="muted" style={{ marginTop: 8 }}>
               This cyst is still not following the functional pattern. A clinical flag
               {watch.alreadyFlagged ? ' remains active' : ' was raised'} in your record and an urgent
-              pelvic-ultrasound referral is drafted for your OB/GYN — no action needed from you except
-              booking the visit.
+              pelvic-ultrasound referral is drafted for your OB/GYN. Nothing is needed from you
+              except booking the visit.
             </p>
           </div>
         ) : (
           <div className="card">
             <div className="eyebrow">WHAT HAPPENS NEXT</div>
             <p className="muted" style={{ marginTop: 6 }}>
-              Selene re-reads your trend with today's data. If anything changes — a cyst not following
-              its pattern, a hormone off your baseline — you'll see it in Insights.
+              Selene re-reads your trend with today's data. If anything changes, like a cyst not
+              following its pattern or a hormone off your baseline, you'll see it in Insights.
             </p>
           </div>
         )}
@@ -211,16 +211,28 @@ export default function Scan() {
       <div className="card">
         <div className="eyebrow">SYMPTOMS TODAY</div>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 10 }}>
-          {SYMPTOMS.map((s) => (
-            <button
-              key={s}
-              onClick={() => toggle(s)}
-              className={`pill ${picked.includes(s) ? 'info' : 'outline'}`}
-              style={{ cursor: 'pointer', border: picked.includes(s) ? '1px solid transparent' : undefined, background: picked.includes(s) ? undefined : 'transparent', fontFamily: 'inherit', fontSize: 12.5, padding: '7px 14px' }}
-            >
-              {s}
-            </button>
-          ))}
+          {SYMPTOMS.map((s) => {
+            const on = picked.includes(s);
+            return (
+              <button
+                key={s}
+                onClick={() => toggle(s)}
+                style={{
+                  cursor: 'pointer',
+                  fontFamily: 'inherit',
+                  fontSize: 12.5,
+                  fontWeight: 500,
+                  padding: '7px 14px',
+                  borderRadius: 999,
+                  border: `1px solid ${on ? 'var(--ink)' : 'var(--line)'}`,
+                  background: on ? 'var(--ink)' : 'transparent',
+                  color: on ? '#fff' : 'var(--ink)',
+                }}
+              >
+                {s}
+              </button>
+            );
+          })}
         </div>
       </div>
 

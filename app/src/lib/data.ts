@@ -69,7 +69,7 @@ function applyObservation(day: DayRecord, obs: Observation, cystTs: Map<string, 
     case 'ovarian-cyst-diameter': {
       const side = obs.bodySite?.text?.toLowerCase().includes('left') ? 'left' : 'right';
       if (!value) break;
-      // One reading per side per day — a re-scan replaces it (latest wins).
+      // One reading per side per day: a re-scan replaces it (latest wins).
       const key = `${day.date}:${side}`;
       const ts = obs.effectiveDateTime ?? '';
       const existing = day.cysts.find((c) => c.side === side);
@@ -97,11 +97,11 @@ async function loadFromMedplum(): Promise<SeleneData> {
   const patient = await medplum.searchOne('Patient', {
     identifier: `${IDENTIFIER_SYSTEM}|${PATIENT_IDENTIFIER}`,
   });
-  if (!patient) throw new Error('Demo patient not found — run scripts/seed.ts first');
+  if (!patient) throw new Error('Demo patient not found. Run scripts/seed.ts first');
 
   const byDate = new Map<string, DayRecord>();
   const cystTs = new Map<string, string>();
-  // Cursor pagination via bundle next links — offset paging drops records when
+  // Cursor pagination via bundle next links: offset paging drops records when
   // many observations share a timestamp and ties split across page boundaries.
   for await (const page of medplum.searchResourcePages('Observation', {
     subject: `Patient/${patient.id}`,
@@ -116,7 +116,7 @@ async function loadFromMedplum(): Promise<SeleneData> {
   }
 
   const records = [...byDate.values()].sort((a, b) => a.date.localeCompare(b.date));
-  if (records.length === 0) throw new Error('No observations found — run scripts/seed.ts');
+  if (records.length === 0) throw new Error('No observations found. Run scripts/seed.ts');
 
   const name = patient.name?.[0];
   return {

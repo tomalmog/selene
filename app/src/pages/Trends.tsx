@@ -249,7 +249,7 @@ export default function Trends() {
         <p className="muted" style={{ marginTop: 8 }}>
           Cysts on your right ovary appear with ovulation and clear by your period, every cycle.
           {flagged
-            ? ` The left one didn't — it has grown from ${flagged.firstSizeCm} to ${flagged.lastSizeCm} cm since ${flaggedSince}.`
+            ? ` The left one didn't. It has grown from ${flagged.firstSizeCm} to ${flagged.lastSizeCm} cm since ${flaggedSince}.`
             : ' The left one has not followed that pattern.'}
         </p>
       </div>
@@ -329,7 +329,7 @@ export default function Trends() {
           {hormoneMeta.label.toLowerCase() === 'lh' || hormoneMeta.label.toLowerCase() === 'fsh'
             ? hormoneMeta.label
             : hormoneMeta.label.toLowerCase()}{' '}
-          tests. The line is this cycle — read against you, not a population average.
+          tests. The line is this cycle, read against you, not a population average.
         </p>
       </div>
 

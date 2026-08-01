@@ -62,7 +62,7 @@ const EPISODE_PILL: Record<CystEpisode['classification'], { cls: string; label: 
 function episodeNote(ep: CystEpisode | undefined): string {
   if (!ep) return 'Selene is tracking this daily.';
   if (ep.classification === 'concerning')
-    return 'Persisted through your period and still growing — not the functional pattern.';
+    return 'Persisted through your period and still growing. Not the functional pattern.';
   if (ep.classification === 'functional')
     return 'Appeared mid-cycle, as functional cysts do. Expected to clear on its own.';
   return 'Selene is tracking this daily against your own baseline.';
