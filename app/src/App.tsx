@@ -1,4 +1,5 @@
-import { NavLink, Route, Routes } from 'react-router-dom';
+import { useEffect, useRef } from 'react';
+import { NavLink, Route, Routes, useLocation } from 'react-router-dom';
 import { SeleneProvider } from './lib/DataContext';
 import Today from './pages/Today';
 import Scan from './pages/Scan';
@@ -65,11 +66,19 @@ const tabs = [
 ];
 
 export default function App() {
+  const { pathname } = useLocation();
+  const screenRef = useRef<HTMLDivElement>(null);
+
+  // Each tab opens at its top, not at the previous tab's scroll position.
+  useEffect(() => {
+    screenRef.current?.scrollTo({ top: 0 });
+  }, [pathname]);
+
   return (
     <SeleneProvider>
       <div className="stage">
         <div className="device">
-          <div className="screen">
+          <div className="screen" ref={screenRef}>
             <Routes>
               <Route path="/" element={<Today />} />
               <Route path="/scan" element={<Scan />} />
