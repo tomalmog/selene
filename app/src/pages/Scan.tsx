@@ -4,15 +4,16 @@ import type { Observation } from '@medplum/fhirtypes';
 import { medplum } from '../lib/data';
 import { useSelene } from '../lib/DataContext';
 import { runCystWatch, type CystWatchResult } from '../lib/cystWatch';
-import UltrasoundView from '../components/UltrasoundView';
+import LiveScanView from '../components/LiveScanView';
 
 const SELENE = 'https://selene.health/codes';
 const SYMPTOMS = ['cramping', 'bloating', 'left-side ache', 'right-side ache', 'fatigue', 'headache'];
 
 const GUIDANCE = [
-  'Apply a little gel and place the phone low on your left side.',
-  'A little to the left…',
-  'Slight angle down… hold still.',
+  'Gel on. Place the phone low on your left side.',
+  'Point it a little to the left…',
+  'Good. Now angle toward the middle…',
+  'Tilt up slightly. Hold still…',
   'There. Capturing.',
 ];
 
@@ -250,15 +251,10 @@ export default function Scan() {
             </button>
           </div>
         )}
-        {scan === 'scanning' && <UltrasoundView sizeCm={scanSize} scanning />}
+        {scan === 'scanning' && <LiveScanView step={line} caption={GUIDANCE[line]} />}
         {scan === 'captured' && <CapturedFrame sizeCm={scanSize} />}
       </div>
 
-      {scan === 'scanning' && (
-        <p className="muted" style={{ margin: '0 4px 16px', textAlign: 'center' }}>
-          <em style={{ fontFamily: 'var(--font-display)' }}>{GUIDANCE[line]}</em>
-        </p>
-      )}
       {scan === 'captured' && (
         <div
           style={{

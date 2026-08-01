@@ -272,3 +272,41 @@ h3 {
   color: var(--good);
   border-color: var(--good-soft);
 }
+
+/* Hand-held probe micro-jitter for the live scan view */
+@keyframes probe-jitter {
+  0% {
+    transform: translate(0px, 0px) rotate(0deg);
+  }
+  18% {
+    transform: translate(2.2px, -1.6px) rotate(0.35deg);
+  }
+  37% {
+    transform: translate(-1.8px, 1.2px) rotate(-0.3deg);
+  }
+  55% {
+    transform: translate(1.4px, 2px) rotate(0.2deg);
+  }
+  74% {
+    transform: translate(-2.4px, -1px) rotate(-0.4deg);
+  }
+  100% {
+    transform: translate(0px, 0px) rotate(0deg);
+  }
+}
+.probe-jitter {
+  animation: probe-jitter 2.6s ease-in-out infinite;
+}
+
+@keyframes live-blink {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.25;
+  }
+}
+.live-blink {
+  animation: live-blink 1.4s ease-in-out infinite;
+}
