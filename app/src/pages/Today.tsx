@@ -22,6 +22,33 @@ function greetingNow(): string {
   return 'Good evening';
 }
 
+// The tagline as a feature: what her body is doing today and why it feels
+// the way it does, keyed to cycle phase.
+function whyYouFeel(cycleDay: number, periodInDays: number): { title: string; body: string } {
+  if (cycleDay <= 5) {
+    return {
+      title: 'Your period, in progress',
+      body: 'Estrogen and progesterone are both at their lowest, which is why energy dips and cramps peak in the first days. Both start climbing again within a few days.',
+    };
+  }
+  if (cycleDay <= 11) {
+    return {
+      title: 'Energy on the way up',
+      body: 'Estrogen is rising as a new follicle matures. Most women feel their energy, mood, and focus climb through this week.',
+    };
+  }
+  if (cycleDay <= 15) {
+    return {
+      title: 'Ovulation window',
+      body: 'Estrogen just peaked and LH is surging. Some women feel a one-sided twinge when the egg releases; your ring usually confirms it with a temperature rise the next morning.',
+    };
+  }
+  return {
+    title: 'Late luteal phase',
+    body: `Progesterone has been high and is now starting to fall, which is why sleep runs lighter, temperature stays up, and cramps can start before your period${periodInDays <= 3 ? `, expected in about ${Math.max(1, periodInDays)} day${periodInDays === 1 ? '' : 's'}` : ''}. This is normal for your cycle.`,
+  };
+}
+
 function CycleBar({ cycleDay }: { cycleDay: number }) {
   const pos = (Math.min(cycleDay, CYCLE_LEN) - 0.5) / CYCLE_LEN;
   return (
@@ -165,6 +192,14 @@ export default function Today() {
             ? 'Period expected today or tomorrow.'
             : `Period expected in about ${periodInDays} days.`}
       </p>
+
+      <div className="card" style={{ background: 'var(--accent-soft)', border: 'none' }}>
+        <div className="eyebrow accent">WHY YOU MIGHT FEEL THIS WAY</div>
+        <h3 style={{ marginTop: 6 }}>{whyYouFeel(today.cycleDay, periodInDays).title}</h3>
+        <p className="muted" style={{ marginTop: 4, color: 'var(--ink)', opacity: 0.75 }}>
+          {whyYouFeel(today.cycleDay, periodInDays).body}
+        </p>
+      </div>
 
       {today.bbt > 0 && (
         <div className="card">
