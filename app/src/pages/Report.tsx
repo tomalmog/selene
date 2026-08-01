@@ -3,8 +3,7 @@ import { Line, LineChart, ResponsiveContainer, XAxis, YAxis } from 'recharts';
 import { useSelene } from '../lib/DataContext';
 import { medplum } from '../lib/data';
 import { detectOvulations, findCystEpisodes } from '../lib/analysis';
-import { buildReferralBundle, connectProvider, downloadJson, shareWithProvider } from '../lib/fhirExport';
-import { careSession, shareSession } from '../lib/scanSession';
+import { buildReferralBundle, downloadJson } from '../lib/fhirExport';
 import type { DayRecord } from '../lib/synthetic';
 
 function fmtDate(iso: string, withYear = false): string {
@@ -42,28 +41,12 @@ const cellStyle: CSSProperties = {
 
 export default function Report() {
   const selene = useSelene();
-  const [sharing, setSharing] = useState(false);
-  const [sharedWith, setSharedWith] = useState<string | null>(shareSession.sharedWith);
   const [downloading, setDownloading] = useState(false);
   const [downloaded, setDownloaded] = useState(false);
-  const [careName, setCareName] = useState<string | null>(careSession.provider);
-  const [typedProvider, setTypedProvider] = useState('');
-  const [connecting, setConnecting] = useState(false);
 
   if (!selene) return null;
 
   const { data, today } = selene;
-
-  const onShare = async () => {
-    setSharing(true);
-    try {
-      const name = await shareWithProvider(medplum, data).catch(() => 'your OB/GYN');
-      setSharedWith(name);
-      shareSession.sharedWith = name;
-    } finally {
-      setSharing(false);
-    }
-  };
 
   const onDownload = async () => {
     setDownloading(true);
@@ -234,91 +217,22 @@ export default function Report() {
         </p>
       </div>
 
-      <div className="card">
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <div className="eyebrow">YOUR CARE TEAM</div>
-            {careName && <span className="pill good">connected</span>}
-          </div>
-          {careName ? (
-            <>
-              <p style={{ fontSize: 15, fontWeight: 500, marginTop: 8 }}>{careName}</p>
-              <p className="muted" style={{ fontSize: 12.5, marginTop: 2 }}>
-                Linked through the Medplum provider network. Referrals, flags, and your full record
-                route straight to their worklist.
-              </p>
-            </>
-          ) : (
-            <>
-              <p className="muted" style={{ marginTop: 8 }}>
-                Add your OB/GYN so Selene can send referrals directly to their system.
-              </p>
-              <div style={{ display: 'flex', gap: 8, marginTop: 10 }}>
-                <input
-                  value={typedProvider}
-                  onChange={(e) => setTypedProvider(e.target.value)}
-                  placeholder="Dr. First Last"
-                  style={{
-                    flex: 1,
-                    fontFamily: 'inherit',
-                    fontSize: 14,
-                    padding: '10px 12px',
-                    border: '1px solid var(--line)',
-                    borderRadius: 12,
-                    background: 'transparent',
-                    color: 'var(--ink)',
-                  }}
-                />
-                <button
-                  className="btn secondary"
-                  disabled={connecting || typedProvider.trim().length < 3}
-                  onClick={async () => {
-                    setConnecting(true);
-                    try {
-                      const name = await connectProvider(medplum, data, typedProvider);
-                      setCareName(name);
-                      careSession.provider = name;
-                    } finally {
-                      setConnecting(false);
-                    }
-                  }}
-                >
-                  {connecting ? 'Connecting…' : 'Connect'}
-                </button>
-              </div>
-            </>
-          )}
-      </div>
-
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginTop: 8 }}>
-        {sharedWith ? (
-          <div className="card" style={{ borderColor: 'var(--good)', marginBottom: 0 }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <div className="eyebrow">SENT VIA MEDPLUM</div>
-              <span className="pill good">received</span>
-            </div>
-            <p className="muted" style={{ marginTop: 8 }}>
-              Referral sent to {sharedWith}. The full longitudinal record now appears in their own
-              system as standard FHIR: the referral, the flag, and every serial measurement. No fax,
-              no imaging CD.
-            </p>
-          </div>
-        ) : (
-          <button
-            className="btn"
-            disabled={sharing || !careName}
-            style={{ opacity: careName ? 1 : 0.4 }}
-            onClick={onShare}
-          >
-            {sharing
-              ? 'Sending to your OB/GYN…'
-              : careName
-                ? `Share with ${careName}`
-                : 'Connect your OB/GYN to share'}
-          </button>
-        )}
-        <button className="btn secondary" disabled={downloading} onClick={onDownload}>
-          {downloading ? 'Assembling bundle…' : downloaded ? 'Downloaded · FHIR R4 Bundle (JSON)' : 'Download FHIR bundle'}
+      <div style={{ marginTop: 8 }}>
+        <button
+          className="btn"
+          style={{ display: 'block', width: '100%' }}
+          disabled={downloading}
+          onClick={onDownload}
+        >
+          {downloading
+            ? 'Assembling bundle…'
+            : downloaded
+              ? 'Downloaded · FHIR R4 Bundle (JSON)'
+              : 'Download FHIR bundle'}
         </button>
+        <p className="muted" style={{ fontSize: 12, textAlign: 'center', marginTop: 8 }}>
+          Send it to your doctor. Any EHR can import FHIR R4.
+        </p>
       </div>
     </div>
   );

@@ -12,9 +12,4 @@ export const scanSession: {
   watch: null,
 };
 
-export const shareSession: { sharedWith: string | null } = { sharedWith: null };
-
 export const deviceSession: { selected: string } = { selected: 'Pulsenmore ES' };
-
-// The connected provider is session-scoped: first-run connect flow on refresh.
-export const careSession: { provider: string | null } = { provider: null };
