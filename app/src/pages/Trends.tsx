@@ -247,6 +247,7 @@ export default function Trends() {
               dot={false}
               activeDot={{ r: 3 }}
               connectNulls={false}
+              isAnimationActive={false}
             />
             <Line
               dataKey="persistent"
@@ -255,6 +256,7 @@ export default function Trends() {
               dot={false}
               activeDot={{ r: 3 }}
               connectNulls={false}
+              isAnimationActive={false}
             />
           </LineChart>
         </ResponsiveContainer>
@@ -324,6 +326,7 @@ export default function Trends() {
               dot={false}
               activeDot={{ r: 3 }}
               connectNulls={false}
+              isAnimationActive={false}
             />
             {currentOvulation && currentByDay.get(currentOvulation.cycleDay) != null && (
               <ReferenceDot

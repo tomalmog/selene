@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type CSSProperties } from 'react';
 import { Link } from 'react-router-dom';
 import type { Observation } from '@medplum/fhirtypes';
 import { medplum } from '../lib/data';
@@ -35,6 +35,75 @@ const PROBES: { name: string; pill: string; pillClass: string; caption?: string 
 ];
 
 type ScanState = 'idle' | 'scanning' | 'captured';
+
+// The captured still is a real transvaginal ultrasound of a left ovarian cyst
+// (James Heilman, MD, Wikimedia Commons, CC BY-SA 4.0) with Selene's
+// measurement overlay drawn on top.
+const monoLabel: CSSProperties = {
+  position: 'absolute',
+  fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace',
+  fontSize: 10,
+  letterSpacing: '0.08em',
+  color: 'rgba(255,255,255,0.75)',
+};
+
+function Caliper({ x, y }: { x: string; y: string }) {
+  return (
+    <div
+      style={{
+        position: 'absolute',
+        left: x,
+        top: y,
+        width: 11,
+        height: 11,
+        transform: 'translate(-50%, -50%)',
+        color: '#e8d44d',
+        fontSize: 13,
+        lineHeight: '11px',
+        textAlign: 'center',
+        fontWeight: 700,
+      }}
+    >
+      +
+    </div>
+  );
+}
+
+function CapturedFrame({ sizeCm }: { sizeCm: number }) {
+  return (
+    <div style={{ position: 'relative' }}>
+      <img
+        src="/scans/cyst-large.png"
+        alt="Transvaginal ultrasound, left ovary"
+        style={{ display: 'block', width: '100%' }}
+      />
+      <div style={{ ...monoLabel, bottom: 10, left: 12 }}>68 BPM</div>
+      <div style={{ ...monoLabel, bottom: 10, right: 12 }}>SELENE HOME US</div>
+      <Caliper x="27%" y="42%" />
+      <Caliper x="72%" y="42%" />
+      <div
+        style={{
+          position: 'absolute',
+          left: '29%',
+          right: '30%',
+          top: '42%',
+          borderTop: '1.5px dotted #e8d44d',
+        }}
+      />
+      <div
+        style={{
+          ...monoLabel,
+          left: '38%',
+          top: '46%',
+          color: '#e8d44d',
+          fontSize: 11,
+        }}
+      >
+        D {sizeCm.toFixed(2)} cm
+      </div>
+    </div>
+  );
+}
 
 export default function Scan() {
   const selene = useSelene();
@@ -170,7 +239,7 @@ export default function Scan() {
           marginBottom: 10,
         }}
       >
-        {scan === 'idle' ? (
+        {scan === 'idle' && (
           <div style={{ height: 260, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
             <button
               className="btn secondary"
@@ -180,9 +249,9 @@ export default function Scan() {
               Start guided scan
             </button>
           </div>
-        ) : (
-          <UltrasoundView sizeCm={scanSize} scanning={scan === 'scanning'} />
         )}
+        {scan === 'scanning' && <UltrasoundView sizeCm={scanSize} scanning />}
+        {scan === 'captured' && <CapturedFrame sizeCm={scanSize} />}
       </div>
 
       {scan === 'scanning' && (
@@ -292,6 +361,10 @@ export default function Scan() {
           Any FHIR-capable probe can stream into your Selene record.
         </p>
       </div>
+
+      <p className="muted" style={{ fontSize: 10.5, textAlign: 'center', marginTop: 4 }}>
+        Demo ultrasound imagery: James Heilman, MD, via Wikimedia Commons (CC BY-SA 4.0)
+      </p>
     </div>
   );
 }
