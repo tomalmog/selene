@@ -1,10 +1,10 @@
 import { NavLink, Route, Routes } from 'react-router-dom';
-import { SeleneProvider, useSelene } from './lib/DataContext';
+import { SeleneProvider } from './lib/DataContext';
 import Today from './pages/Today';
+import Scan from './pages/Scan';
 import Trends from './pages/Trends';
 import Insights from './pages/Insights';
 import Report from './pages/Report';
-import Checkin from './pages/Checkin';
 
 const tabs = [
   {
@@ -14,6 +14,19 @@ const tabs = [
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7">
         <circle cx="12" cy="12" r="8.5" />
         <path d="M12 3.5v2M12 18.5v2M3.5 12h2M18.5 12h2" strokeLinecap="round" />
+      </svg>
+    ),
+  },
+  {
+    to: '/scan',
+    label: 'Scan',
+    icon: (
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7">
+        <path d="M12 4l7 5v6a7 7 0 01-14 0V9z" strokeLinejoin="round" opacity="0" />
+        <path d="M5 6a9.5 9.5 0 0114 0" strokeLinecap="round" />
+        <path d="M7.5 9.5a6 6 0 019 0" strokeLinecap="round" />
+        <path d="M10 13a3 3 0 014 0" strokeLinecap="round" />
+        <circle cx="12" cy="17" r="1.4" fill="currentColor" stroke="none" />
       </svg>
     ),
   },
@@ -51,29 +64,18 @@ const tabs = [
   },
 ];
 
-function SourceBadge() {
-  const selene = useSelene();
-  if (!selene) return null;
-  return (
-    <div className={`source-badge ${selene.data.source === 'medplum' ? 'live' : ''}`}>
-      {selene.data.source === 'medplum' ? 'Live · Medplum FHIR' : 'Demo data'}
-    </div>
-  );
-}
-
 export default function App() {
   return (
     <SeleneProvider>
       <div className="stage">
         <div className="device">
-          <SourceBadge />
           <div className="screen">
             <Routes>
               <Route path="/" element={<Today />} />
+              <Route path="/scan" element={<Scan />} />
               <Route path="/trends" element={<Trends />} />
               <Route path="/insights" element={<Insights />} />
               <Route path="/report" element={<Report />} />
-              <Route path="/checkin" element={<Checkin />} />
             </Routes>
           </div>
           <nav className="tabbar">

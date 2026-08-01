@@ -21,26 +21,6 @@ function greetingNow(): string {
   return 'Good evening';
 }
 
-function deltaCaption(today: number, yesterday: number | undefined, decimals: number): string {
-  if (yesterday === undefined) return 'first reading';
-  const diff = Math.round((today - yesterday) * 10 ** decimals) / 10 ** decimals;
-  if (diff === 0) return 'same as yesterday';
-  const arrow = diff > 0 ? '↑' : '↓';
-  return `${arrow} ${Math.abs(diff)} vs yesterday`;
-}
-
-function StatCard({ label, value, caption }: { label: string; value: string; caption: string }) {
-  return (
-    <div className="card" style={{ padding: '14px 12px', marginBottom: 0 }}>
-      <div className="eyebrow">{label}</div>
-      <div style={{ fontFamily: 'var(--font-display)', fontSize: 26, lineHeight: 1.2, margin: '6px 0 2px' }}>
-        {value}
-      </div>
-      <div className="muted" style={{ fontSize: 12 }}>{caption}</div>
-    </div>
-  );
-}
-
 function CycleBar({ cycleDay }: { cycleDay: number }) {
   const pos = (Math.min(cycleDay, CYCLE_LEN) - 0.5) / CYCLE_LEN;
   return (
@@ -128,7 +108,7 @@ export default function Today() {
 
   if (!selene || !derived) return null;
 
-  const { today, yesterday, insights, episodes } = derived;
+  const { today, insights, episodes } = derived;
   const hasAlert = insights.some((i) => i.severity === 'alert');
   const latest = insights[insights.length - 1];
   const firstName = selene.data.patientName.split(' ')[0];
@@ -160,24 +140,6 @@ export default function Today() {
       </p>
 
       <CycleBar cycleDay={today.cycleDay} />
-
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 10, marginBottom: 12 }}>
-        <StatCard
-          label="Estradiol"
-          value={String(Math.round(today.estradiol))}
-          caption={deltaCaption(today.estradiol, yesterday?.estradiol, 0)}
-        />
-        <StatCard
-          label="LH"
-          value={today.lh.toFixed(1)}
-          caption={deltaCaption(today.lh, yesterday?.lh, 1)}
-        />
-        <StatCard
-          label="Progest."
-          value={today.progesterone.toFixed(1)}
-          caption={deltaCaption(today.progesterone, yesterday?.progesterone, 1)}
-        />
-      </div>
 
       {today.cysts.map((c) => (
         <CystCard key={c.side} side={c.side} sizeCm={c.sizeCm} episode={episodeFor(c.side)} />
@@ -213,8 +175,8 @@ export default function Today() {
         </Link>
       )}
 
-      <Link to="/checkin" className="btn" style={{ display: 'block', marginTop: 6 }}>
-        Start today's check-in
+      <Link to="/scan" className="btn" style={{ display: 'block', marginTop: 6 }}>
+        Start today's scan
       </Link>
     </div>
   );

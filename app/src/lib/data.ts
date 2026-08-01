@@ -34,7 +34,7 @@ function blankDay(date: string): DayRecord {
   };
 }
 
-function applyObservation(day: DayRecord, obs: Observation): void {
+function applyObservation(day: DayRecord, obs: Observation, cystTs: Map<string, string>): void {
   const code = obs.code?.coding?.[0]?.code;
   const value = obs.valueQuantity?.value;
   switch (code) {
@@ -61,11 +61,25 @@ function applyObservation(day: DayRecord, obs: Observation): void {
       day.menses = obs.valueBoolean ?? false;
       break;
     case 'symptom':
-      if (obs.valueString) day.symptoms.push(obs.valueString);
+      // Repeated same-day check-ins shouldn't duplicate a symptom.
+      if (obs.valueString && !day.symptoms.includes(obs.valueString)) {
+        day.symptoms.push(obs.valueString);
+      }
       break;
     case 'ovarian-cyst-diameter': {
       const side = obs.bodySite?.text?.toLowerCase().includes('left') ? 'left' : 'right';
-      if (value) day.cysts.push({ side, sizeCm: value });
+      if (!value) break;
+      // One reading per side per day — a re-scan replaces it (latest wins).
+      const key = `${day.date}:${side}`;
+      const ts = obs.effectiveDateTime ?? '';
+      const existing = day.cysts.find((c) => c.side === side);
+      if (!existing) {
+        day.cysts.push({ side, sizeCm: value });
+        cystTs.set(key, ts);
+      } else if (ts >= (cystTs.get(key) ?? '')) {
+        existing.sizeCm = value;
+        cystTs.set(key, ts);
+      }
       break;
     }
   }
@@ -86,6 +100,7 @@ async function loadFromMedplum(): Promise<SeleneData> {
   if (!patient) throw new Error('Demo patient not found — run scripts/seed.ts first');
 
   const byDate = new Map<string, DayRecord>();
+  const cystTs = new Map<string, string>();
   // Cursor pagination via bundle next links — offset paging drops records when
   // many observations share a timestamp and ties split across page boundaries.
   for await (const page of medplum.searchResourcePages('Observation', {
@@ -96,7 +111,7 @@ async function loadFromMedplum(): Promise<SeleneData> {
       const date = obs.effectiveDateTime?.slice(0, 10);
       if (!date) continue;
       if (!byDate.has(date)) byDate.set(date, blankDay(date));
-      applyObservation(byDate.get(date)!, obs);
+      applyObservation(byDate.get(date)!, obs, cystTs);
     }
   }
 
