@@ -213,7 +213,7 @@ export default function Today() {
         </Link>
       )}
 
-      <Link to="/insights" className="btn" style={{ display: 'block', marginTop: 6 }}>
+      <Link to="/checkin" className="btn" style={{ display: 'block', marginTop: 6 }}>
         Start today's check-in
       </Link>
     </div>

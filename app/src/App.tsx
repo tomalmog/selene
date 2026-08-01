@@ -4,6 +4,7 @@ import Today from './pages/Today';
 import Trends from './pages/Trends';
 import Insights from './pages/Insights';
 import Report from './pages/Report';
+import Checkin from './pages/Checkin';
 
 const tabs = [
   {
@@ -72,6 +73,7 @@ export default function App() {
               <Route path="/trends" element={<Trends />} />
               <Route path="/insights" element={<Insights />} />
               <Route path="/report" element={<Report />} />
+              <Route path="/checkin" element={<Checkin />} />
             </Routes>
           </div>
           <nav className="tabbar">
