@@ -35,7 +35,6 @@ const PROBES: { name: string; caption: string; selectable: boolean }[] = [
   { name: 'Pulsenmore ES', caption: 'FDA-authorized for home use, Nov 2025', selectable: true },
   { name: 'Butterfly iQ3', caption: 'Clinical handheld, trained-operator device', selectable: true },
   { name: 'GE Vscan Air 2', caption: 'Clinical handheld, trained-operator device', selectable: true },
-  { name: 'Clarius PAL HD3', caption: 'Integration in progress', selectable: false },
 ];
 
 type Phase = 'idle' | 'setup' | 'scanning' | 'captured';
