@@ -1,0 +1,10 @@
+{
+  "bots": [
+    {
+      "name": "selene-cyst-watch",
+      "id": "dfafd8d1-52ba-4dc5-9559-45205a9689ca",
+      "source": "scripts/bot-cyst-watch.ts",
+      "dist": "dist/bot-cyst-watch.js"
+    }
+  ]
+}
