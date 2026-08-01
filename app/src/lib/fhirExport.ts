@@ -67,6 +67,33 @@ export function downloadJson(obj: unknown, filename: string): void {
   setTimeout(() => URL.revokeObjectURL(url), 5000);
 }
 
+function practitionerDisplay(name?: { given?: string[]; family?: string }): string {
+  return 'Dr. ' + [name?.given?.[0], name?.family].filter(Boolean).join(' ');
+}
+
+// The connected provider: any Practitioner linked to this Medplum project.
+export async function getCareProvider(medplum: MedplumClient, data: SeleneData): Promise<string | null> {
+  if (data.source !== 'medplum') return 'Dr. Emily Rivera';
+  const p = await medplum.searchOne('Practitioner').catch(() => undefined);
+  return p ? practitionerDisplay(p.name?.[0]) : null;
+}
+
+// "Connecting your doctor" = creating their Practitioner in the shared FHIR
+// project. In production this would look them up in the clinic's directory.
+export async function connectProvider(medplum: MedplumClient, data: SeleneData, typed: string): Promise<string> {
+  const parts = typed.trim().replace(/^dr\.?\s*/i, '').split(/\s+/);
+  const given = parts[0] ?? 'Provider';
+  const family = parts.slice(1).join(' ');
+  if (data.source === 'medplum') {
+    const p = await medplum.createResource({
+      resourceType: 'Practitioner',
+      name: [{ given: [given], ...(family ? { family } : {}) }],
+    });
+    return practitionerDisplay(p.name?.[0]);
+  }
+  return practitionerDisplay({ given: [given], family });
+}
+
 // Routes the referral to the project's Practitioner and notifies them via a
 // FHIR Communication. Returns the provider's display name.
 export async function shareWithProvider(medplum: MedplumClient, data: SeleneData): Promise<string> {

@@ -181,8 +181,8 @@ export default function Trends() {
 
   // ---- Stats ----
   const avgCycle = Math.round((lens.reduce((s, v) => s + v, 0) / lens.length) * 10) / 10;
-  // 4 hormone panels + nightly ring temperature + any cyst measurements.
-  const dataPoints = records.reduce((s, r) => s + 5 + r.cysts.length, 0);
+  // 4 hormone panels + ring temperature and resting HR + any cyst measurements.
+  const dataPoints = records.reduce((s, r) => s + 6 + r.cysts.length, 0);
 
   return (
     <div>

@@ -325,6 +325,19 @@ h3 {
   animation: setup-slide 2.4s ease-in-out infinite;
 }
 
+@keyframes setup-slide-x {
+  0%,
+  100% {
+    transform: translateX(-8px);
+  }
+  50% {
+    transform: translateX(4px);
+  }
+}
+.setup-slide-x {
+  animation: setup-slide-x 2.6s ease-in-out infinite;
+}
+
 @keyframes zone-pulse {
   0%,
   100% {

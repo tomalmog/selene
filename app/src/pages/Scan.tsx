@@ -5,7 +5,7 @@ import { medplum } from '../lib/data';
 import { useSelene } from '../lib/DataContext';
 import { runCystWatch, type CystWatchResult } from '../lib/cystWatch';
 import { ensureAudio, speak } from '../lib/voice';
-import { scanSession } from '../lib/scanSession';
+import { deviceSession, scanSession } from '../lib/scanSession';
 import LiveScanView from '../components/LiveScanView';
 
 const SELENE = 'https://selene.health/codes';
@@ -31,16 +31,11 @@ const SETUP_STEPS = [
   "Follow my voice. I'll tell you where to move",
 ];
 
-const PROBES: { name: string; pill: string; pillClass: string; caption?: string }[] = [
-  {
-    name: 'Pulsenmore ES',
-    pill: 'supported',
-    pillClass: 'good',
-    caption: 'FDA-authorized for home use, Nov 2025',
-  },
-  { name: 'Butterfly iQ3', pill: 'clinical', pillClass: 'outline' },
-  { name: 'GE Vscan Air 2', pill: 'clinical', pillClass: 'outline' },
-  { name: 'Clarius PAL HD3', pill: 'coming soon', pillClass: 'outline' },
+const PROBES: { name: string; caption: string; selectable: boolean }[] = [
+  { name: 'Pulsenmore ES', caption: 'FDA-authorized for home use, Nov 2025', selectable: true },
+  { name: 'Butterfly iQ3', caption: 'Clinical handheld, trained-operator device', selectable: true },
+  { name: 'GE Vscan Air 2', caption: 'Clinical handheld, trained-operator device', selectable: true },
+  { name: 'Clarius PAL HD3', caption: 'Integration in progress', selectable: false },
 ];
 
 type Phase = 'idle' | 'setup' | 'scanning' | 'captured';
@@ -108,27 +103,36 @@ function CapturedFrame({ sizeCm }: { sizeCm: number }) {
 // Minimal white line-art diagrams shown with each spoken setup step.
 const stroke = { stroke: 'rgba(255,255,255,0.85)', strokeWidth: 2, fill: 'none', strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const };
 
-function CradleDiagram() {
+// Side profile of a Pulsenmore-style dock: the phone slides into the sleeve,
+// the rounded transducer head rests against the skin.
+function CradleDiagram({ color }: { color?: string }) {
+  const s = { ...stroke, ...(color ? { stroke: color } : {}) };
   return (
-    <svg width="150" height="120" viewBox="0 0 150 120" aria-hidden="true">
-      {/* phone, sliding down */}
-      <g className="setup-slide">
-        <rect x="55" y="6" width="40" height="66" rx="8" {...stroke} />
-        <line x1="68" y1="16" x2="82" y2="16" {...stroke} strokeWidth={1.5} opacity={0.6} />
-        <line x1="75" y1="34" x2="75" y2="46" {...stroke} strokeWidth={1.5} opacity={0.35} />
+    <svg width="210" height="112" viewBox="0 0 210 112" aria-hidden="true">
+      {/* phone, sliding toward the sleeve */}
+      <g className="setup-slide-x">
+        <rect x="8" y="34" width="80" height="42" rx="6" {...s} />
+        {/* mini scan fan on its screen */}
+        <path d="M36 66 L44 44 L52 66 Q44 71 36 66 Z" {...s} strokeWidth={1.3} opacity={0.55} />
+        <line x1="72" y1="42" x2="72" y2="68" {...s} strokeWidth={1.3} opacity={0.35} />
       </g>
-      {/* guide arrows */}
-      <g opacity={0.55}>
-        <line x1="38" y1="52" x2="38" y2="72" {...stroke} strokeWidth={1.5} />
-        <path d="M33 66 L38 73 L43 66" {...stroke} strokeWidth={1.5} />
-        <line x1="112" y1="52" x2="112" y2="72" {...stroke} strokeWidth={1.5} />
-        <path d="M107 66 L112 73 L117 66" {...stroke} strokeWidth={1.5} />
+      {/* insertion arrow */}
+      <g opacity={0.6}>
+        <line x1="92" y1="55" x2="106" y2="55" {...s} strokeWidth={1.5} />
+        <path d="M101 49 L108 55 L101 61" {...s} strokeWidth={1.5} />
       </g>
-      {/* cradle dock */}
-      <path d="M44 86 L44 104 Q44 112 52 112 L98 112 Q106 112 106 104 L106 86" {...stroke} />
-      <path d="M38 86 L112 86" {...stroke} opacity={0.5} />
-      {/* probe lens */}
-      <path d="M66 112 Q75 120 84 112" {...stroke} opacity={0.7} />
+      {/* dock: sleeve mouth + rounded wedge body with transducer head */}
+      <path d="M116 30 L116 80" {...s} opacity={0.7} />
+      <path
+        d="M116 30 L146 26 Q186 28 198 52 Q206 70 192 86 Q180 98 152 98 L128 94 Q116 90 116 80"
+        {...s}
+      />
+      {/* transducer face */}
+      <path d="M192 86 Q200 74 198 60" {...s} strokeWidth={3} opacity={0.8} />
+      {/* acoustic ripples */}
+      <g opacity={0.45}>
+        <path d="M204 46 Q210 60 204 76" {...s} strokeWidth={1.3} />
+      </g>
     </svg>
   );
 }
@@ -202,6 +206,7 @@ export default function Scan() {
   const [saving, setSaving] = useState(false);
   const [savedCount, setSavedCount] = useState<number | null>(scanSession.savedCount);
   const [watch, setWatch] = useState<CystWatchResult | null>(scanSession.watch);
+  const [probe, setProbe] = useState(deviceSession.selected);
   const runRef = useRef(0);
 
   // Cancel any in-flight guided sequence when the user leaves the tab.
@@ -436,6 +441,9 @@ export default function Scan() {
         <div className="eyebrow" style={{ marginBottom: 10 }}>
           SET UP YOUR SCANNER
         </div>
+        <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 8 }}>
+          <CradleDiagram color="var(--ink-soft)" />
+        </div>
         <div style={{ display: 'grid', gap: 10 }}>
           {SETUP_STEPS.map((s, i) => (
             <div key={s} style={{ display: 'flex', gap: 12, alignItems: 'baseline' }}>
@@ -450,24 +458,44 @@ export default function Scan() {
 
       <div className="card">
         <div className="eyebrow" style={{ marginBottom: 10 }}>
-          WORKS WITH
+          YOUR DEVICE
         </div>
-        <div style={{ display: 'grid', gap: 12 }}>
-          {PROBES.map((p) => (
-            <div key={p.name}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <span style={{ fontSize: 14, fontWeight: 500 }}>{p.name}</span>
-                <span className={`pill ${p.pillClass}`}>{p.pill}</span>
-              </div>
-              {p.caption && (
+        <div style={{ display: 'grid', gap: 6 }}>
+          {PROBES.map((p) => {
+            const selected = p.name === probe;
+            return (
+              <button
+                key={p.name}
+                disabled={!p.selectable}
+                onClick={() => {
+                  setProbe(p.name);
+                  deviceSession.selected = p.name;
+                }}
+                style={{
+                  textAlign: 'left',
+                  fontFamily: 'inherit',
+                  cursor: p.selectable ? 'pointer' : 'default',
+                  background: 'transparent',
+                  border: `1px solid ${selected ? 'var(--ink)' : 'var(--line)'}`,
+                  borderRadius: 12,
+                  padding: '10px 12px',
+                  opacity: p.selectable ? 1 : 0.55,
+                }}
+              >
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <span style={{ fontSize: 14, fontWeight: 500, color: 'var(--ink)' }}>{p.name}</span>
+                  <span className={`pill ${selected ? 'good' : 'outline'}`}>
+                    {selected ? 'connected' : p.selectable ? 'available' : 'coming soon'}
+                  </span>
+                </div>
                 <p className="muted" style={{ fontSize: 12.5, marginTop: 2 }}>
                   {p.caption}
                 </p>
-              )}
-            </div>
-          ))}
+              </button>
+            );
+          })}
         </div>
-        <p className="muted" style={{ marginTop: 14, fontSize: 12.5 }}>
+        <p className="muted" style={{ marginTop: 12, fontSize: 12.5 }}>
           Any FHIR-capable probe can stream into your Selene record.
         </p>
       </div>

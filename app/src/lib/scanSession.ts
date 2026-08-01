@@ -13,3 +13,5 @@ export const scanSession: {
 };
 
 export const shareSession: { sharedWith: string | null } = { sharedWith: null };
+
+export const deviceSession: { selected: string } = { selected: 'Pulsenmore ES' };

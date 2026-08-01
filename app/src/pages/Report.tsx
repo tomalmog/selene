@@ -1,9 +1,15 @@
-import { useState, type CSSProperties } from 'react';
+import { useEffect, useState, type CSSProperties } from 'react';
 import { Line, LineChart, ResponsiveContainer, XAxis, YAxis } from 'recharts';
 import { useSelene } from '../lib/DataContext';
 import { medplum } from '../lib/data';
 import { detectOvulations, findCystEpisodes } from '../lib/analysis';
-import { buildReferralBundle, downloadJson, shareWithProvider } from '../lib/fhirExport';
+import {
+  buildReferralBundle,
+  connectProvider,
+  downloadJson,
+  getCareProvider,
+  shareWithProvider,
+} from '../lib/fhirExport';
 import { shareSession } from '../lib/scanSession';
 import type { DayRecord } from '../lib/synthetic';
 
@@ -46,6 +52,26 @@ export default function Report() {
   const [sharedWith, setSharedWith] = useState<string | null>(shareSession.sharedWith);
   const [downloading, setDownloading] = useState(false);
   const [downloaded, setDownloaded] = useState(false);
+  const [careName, setCareName] = useState<string | null>(null);
+  const [careLoaded, setCareLoaded] = useState(false);
+  const [typedProvider, setTypedProvider] = useState('');
+  const [connecting, setConnecting] = useState(false);
+
+  useEffect(() => {
+    if (!selene) return;
+    let alive = true;
+    getCareProvider(medplum, selene.data)
+      .then((name) => {
+        if (alive) setCareName(name);
+      })
+      .finally(() => {
+        if (alive) setCareLoaded(true);
+      });
+    return () => {
+      alive = false;
+    };
+  }, [selene]);
+
   if (!selene) return null;
 
   const { data, today } = selene;
@@ -81,10 +107,10 @@ export default function Report() {
   const cycleLen = avgCycleLength(records);
 
   // Every daily record is stored as individual FHIR Observations: 4 hormone
-  // panels + nightly ring temperature, plus one per cyst measurement and
-  // symptom log.
+  // panels + nightly ring temperature and resting heart rate, plus one per
+  // cyst measurement and symptom log.
   const observationCount = records.reduce(
-    (sum, r) => sum + 5 + r.cysts.length + r.symptoms.length,
+    (sum, r) => sum + 6 + r.cysts.length + r.symptoms.length,
     0,
   );
 
@@ -200,9 +226,9 @@ export default function Report() {
                 <span className="muted">Ovulation confirmed</span>
                 <span>{ovulations.length} of {cycleCount} cycles</span>
               </div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', padding: '7px 0', borderBottom: '1px solid var(--line)' }}>
-                <span className="muted">Basal temperature (smart ring)</span>
-                <span>Biphasic, consistent with ovulation</span>
+              <div style={{ display: 'flex', justifyContent: 'space-between', gap: 16, padding: '7px 0', borderBottom: '1px solid var(--line)' }}>
+                <span className="muted" style={{ whiteSpace: 'nowrap' }}>Ring temperature</span>
+                <span style={{ textAlign: 'right' }}>Biphasic, consistent with ovulation</span>
               </div>
               <div style={{ padding: '7px 0' }}>
                 <span className="muted">Hormone panels within her personal baseline range</span>
@@ -230,7 +256,63 @@ export default function Report() {
         </p>
       </div>
 
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginTop: 18 }}>
+      {careLoaded && (
+        <div className="card">
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <div className="eyebrow">YOUR CARE TEAM</div>
+            {careName && <span className="pill good">connected</span>}
+          </div>
+          {careName ? (
+            <>
+              <p style={{ fontSize: 15, fontWeight: 500, marginTop: 8 }}>{careName}</p>
+              <p className="muted" style={{ fontSize: 12.5, marginTop: 2 }}>
+                Linked through the Medplum provider network. Referrals, flags, and your full record
+                route straight to their worklist.
+              </p>
+            </>
+          ) : (
+            <>
+              <p className="muted" style={{ marginTop: 8 }}>
+                Add your OB/GYN so Selene can send referrals directly to their system.
+              </p>
+              <div style={{ display: 'flex', gap: 8, marginTop: 10 }}>
+                <input
+                  value={typedProvider}
+                  onChange={(e) => setTypedProvider(e.target.value)}
+                  placeholder="Dr. First Last"
+                  style={{
+                    flex: 1,
+                    fontFamily: 'inherit',
+                    fontSize: 14,
+                    padding: '10px 12px',
+                    border: '1px solid var(--line)',
+                    borderRadius: 12,
+                    background: 'transparent',
+                    color: 'var(--ink)',
+                  }}
+                />
+                <button
+                  className="btn secondary"
+                  disabled={connecting || typedProvider.trim().length < 3}
+                  onClick={async () => {
+                    setConnecting(true);
+                    try {
+                      const name = await connectProvider(medplum, data, typedProvider);
+                      setCareName(name);
+                    } finally {
+                      setConnecting(false);
+                    }
+                  }}
+                >
+                  {connecting ? 'Connecting…' : 'Connect'}
+                </button>
+              </div>
+            </>
+          )}
+        </div>
+      )}
+
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginTop: 8 }}>
         {sharedWith ? (
           <div className="card" style={{ borderColor: 'var(--good)', marginBottom: 0 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
