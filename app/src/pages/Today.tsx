@@ -194,7 +194,7 @@ export default function Today() {
       </p>
 
       <div className="card" style={{ background: 'var(--accent-soft)', border: 'none' }}>
-        <div className="eyebrow accent">WHY YOU MIGHT FEEL THIS WAY</div>
+        <div className="eyebrow accent">WHAT YOU'RE FEELING</div>
         <h3 style={{ marginTop: 6 }}>{whyYouFeel(today.cycleDay, periodInDays).title}</h3>
         <p className="muted" style={{ marginTop: 4, color: 'var(--ink)', opacity: 0.75 }}>
           {whyYouFeel(today.cycleDay, periodInDays).body}
