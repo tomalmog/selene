@@ -2,26 +2,21 @@
 
 ## The pitch (45 seconds, use for video voiceover AND live presentation)
 
-> Selene is the data layer for women's health.
->
-> A hardware wave just arrived. The FDA authorized the first home ultrasound
-> in November; the US rollout began this year. Smart rings track temperature
-> and heart rate every night. These devices collect data. None of them help a
-> woman understand what is happening in her body.
->
-> The gap is expensive. When an ultrasound finds a cyst today, the standard of
-> care is "come back in 3 months." In that window it can grow and twist the
-> ovary, and torsion can cost her the ovary and her fertility. Endometriosis
-> takes 7 years on average to diagnose. PCOS affects 1 in 10 women and still
-> gets missed, because a single test cannot be separated from normal cycle
-> variation. The signal only exists in frequent data.
->
-> Selene fuses the new device streams: home ultrasound, hormone strips, ring
-> temperature and heart rate, into one FHIR record on Medplum. It reads every
-> value against her own cycle and her own baseline, catches the pattern that
-> matters, like a cyst that persists and grows instead of resolving, and hands
-> her doctor a longitudinal record instead of a snapshot.
->
+> Selene is the data layer for women's health. A hardware wave just arrived:
+> the FDA authorized the first home ultrasound in November, the US rollout
+> began this year, and smart rings now track temperature and heart rate every
+> night. These devices collect data, but none of them help a woman understand
+> what is actually happening in her body. That gap is expensive. When an
+> ultrasound finds a cyst today, the standard of care is "come back in 3
+> months," and in that window it can grow and twist the ovary, which can cost
+> her the ovary and her fertility. Endometriosis takes 7 years on average to
+> diagnose, and PCOS affects 1 in 10 women yet still gets missed, because a
+> single test cannot be separated from normal cycle variation. The signal only
+> exists in frequent data. Selene fuses the new device streams, home
+> ultrasound, hormone strips, and ring data, into one FHIR record on Medplum,
+> reads every value against her own cycle and her own baseline, catches the
+> pattern that matters, like a cyst that persists and grows instead of
+> resolving, and hands her doctor a longitudinal record instead of a snapshot.
 > The devices exist. The data layer does not. That is Selene.
 
 ## 60-second video (shot list. Record with QuickTime screen recording, phone frame fills screen)
