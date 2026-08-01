@@ -11,3 +11,5 @@ export const scanSession: {
   savedCount: null,
   watch: null,
 };
+
+export const shareSession: { sharedWith: string | null } = { sharedWith: null };

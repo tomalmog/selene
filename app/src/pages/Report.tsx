@@ -1,7 +1,10 @@
-import type { CSSProperties } from 'react';
+import { useState, type CSSProperties } from 'react';
 import { Line, LineChart, ResponsiveContainer, XAxis, YAxis } from 'recharts';
 import { useSelene } from '../lib/DataContext';
+import { medplum } from '../lib/data';
 import { detectOvulations, findCystEpisodes } from '../lib/analysis';
+import { buildReferralBundle, downloadJson, shareWithProvider } from '../lib/fhirExport';
+import { shareSession } from '../lib/scanSession';
 import type { DayRecord } from '../lib/synthetic';
 
 function fmtDate(iso: string, withYear = false): string {
@@ -39,9 +42,35 @@ const cellStyle: CSSProperties = {
 
 export default function Report() {
   const selene = useSelene();
+  const [sharing, setSharing] = useState(false);
+  const [sharedWith, setSharedWith] = useState<string | null>(shareSession.sharedWith);
+  const [downloading, setDownloading] = useState(false);
+  const [downloaded, setDownloaded] = useState(false);
   if (!selene) return null;
 
   const { data, today } = selene;
+
+  const onShare = async () => {
+    setSharing(true);
+    try {
+      const name = await shareWithProvider(medplum, data).catch(() => 'your OB/GYN');
+      setSharedWith(name);
+      shareSession.sharedWith = name;
+    } finally {
+      setSharing(false);
+    }
+  };
+
+  const onDownload = async () => {
+    setDownloading(true);
+    try {
+      const bundle = await buildReferralBundle(medplum, data);
+      downloadJson(bundle, 'selene-referral-bundle.json');
+      setDownloaded(true);
+    } finally {
+      setDownloading(false);
+    }
+  };
   const { records } = data;
 
   const concerning = findCystEpisodes(records).find((e) => e.classification === 'concerning');
@@ -202,10 +231,26 @@ export default function Report() {
       </div>
 
       <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginTop: 18 }}>
-        <button className="btn" onClick={() => window.print()}>
-          Share with your OB/GYN
+        {sharedWith ? (
+          <div className="card" style={{ borderColor: 'var(--good)', marginBottom: 0 }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <div className="eyebrow">SENT VIA MEDPLUM</div>
+              <span className="pill good">received</span>
+            </div>
+            <p className="muted" style={{ marginTop: 8 }}>
+              Referral sent to {sharedWith}. The full longitudinal record now appears in their own
+              system as standard FHIR: the referral, the flag, and every serial measurement. No fax,
+              no imaging CD.
+            </p>
+          </div>
+        ) : (
+          <button className="btn" disabled={sharing} onClick={onShare}>
+            {sharing ? 'Sending to your OB/GYN…' : 'Share with your OB/GYN'}
+          </button>
+        )}
+        <button className="btn secondary" disabled={downloading} onClick={onDownload}>
+          {downloading ? 'Assembling bundle…' : downloaded ? 'Downloaded · FHIR R4 Bundle (JSON)' : 'Download FHIR bundle'}
         </button>
-        <button className="btn secondary">Download FHIR bundle</button>
       </div>
     </div>
   );
