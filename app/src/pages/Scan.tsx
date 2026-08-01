@@ -103,36 +103,30 @@ function CapturedFrame({ sizeCm }: { sizeCm: number }) {
 // Minimal white line-art diagrams shown with each spoken setup step.
 const stroke = { stroke: 'rgba(255,255,255,0.85)', strokeWidth: 2, fill: 'none', strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const };
 
-// Side profile of a Pulsenmore-style dock: the phone slides into the sleeve,
-// the rounded transducer head rests against the skin.
+// Phone dropping into the dock's sleeve, guide arrows showing the insertion.
 function CradleDiagram({ color }: { color?: string }) {
   const s = { ...stroke, ...(color ? { stroke: color } : {}) };
   return (
-    <svg width="210" height="112" viewBox="0 0 210 112" aria-hidden="true">
-      {/* phone, sliding toward the sleeve */}
-      <g className="setup-slide-x">
-        <rect x="8" y="34" width="80" height="42" rx="6" {...s} />
+    <svg width="150" height="120" viewBox="0 0 150 120" aria-hidden="true">
+      {/* phone, sliding down */}
+      <g className="setup-slide">
+        <rect x="55" y="6" width="40" height="66" rx="8" {...s} />
         {/* mini scan fan on its screen */}
-        <path d="M36 66 L44 44 L52 66 Q44 71 36 66 Z" {...s} strokeWidth={1.3} opacity={0.55} />
-        <line x1="72" y1="42" x2="72" y2="68" {...s} strokeWidth={1.3} opacity={0.35} />
+        <path d="M68 52 L75 28 L82 52 Q75 56 68 52 Z" {...s} strokeWidth={1.3} opacity={0.5} />
+        <line x1="68" y1="16" x2="82" y2="16" {...s} strokeWidth={1.5} opacity={0.6} />
       </g>
-      {/* insertion arrow */}
-      <g opacity={0.6}>
-        <line x1="92" y1="55" x2="106" y2="55" {...s} strokeWidth={1.5} />
-        <path d="M101 49 L108 55 L101 61" {...s} strokeWidth={1.5} />
+      {/* guide arrows */}
+      <g opacity={0.55}>
+        <line x1="38" y1="52" x2="38" y2="72" {...s} strokeWidth={1.5} />
+        <path d="M33 66 L38 73 L43 66" {...s} strokeWidth={1.5} />
+        <line x1="112" y1="52" x2="112" y2="72" {...s} strokeWidth={1.5} />
+        <path d="M107 66 L112 73 L117 66" {...s} strokeWidth={1.5} />
       </g>
-      {/* dock: sleeve mouth + rounded wedge body with transducer head */}
-      <path d="M116 30 L116 80" {...s} opacity={0.7} />
-      <path
-        d="M116 30 L146 26 Q186 28 198 52 Q206 70 192 86 Q180 98 152 98 L128 94 Q116 90 116 80"
-        {...s}
-      />
-      {/* transducer face */}
-      <path d="M192 86 Q200 74 198 60" {...s} strokeWidth={3} opacity={0.8} />
-      {/* acoustic ripples */}
-      <g opacity={0.45}>
-        <path d="M204 46 Q210 60 204 76" {...s} strokeWidth={1.3} />
-      </g>
+      {/* cradle dock */}
+      <path d="M44 86 L44 104 Q44 112 52 112 L98 112 Q106 112 106 104 L106 86" {...s} />
+      <path d="M38 86 L112 86" {...s} opacity={0.5} />
+      {/* probe lens */}
+      <path d="M66 112 Q75 120 84 112" {...s} opacity={0.7} />
     </svg>
   );
 }
