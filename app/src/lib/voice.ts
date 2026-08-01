@@ -40,7 +40,9 @@ function speakBrowser(text: string): Promise<void> {
 export async function speak(text: string): Promise<void> {
   try {
     await speakDeepgram(text);
-  } catch {
+    console.info('[selene voice] deepgram aura');
+  } catch (err) {
+    console.warn('[selene voice] falling back to browser TTS:', (err as Error).message);
     await speakBrowser(text);
   }
 }
