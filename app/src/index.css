@@ -1,0 +1,261 @@
+@import '@fontsource/fraunces/400.css';
+@import '@fontsource/fraunces/500.css';
+@import '@fontsource/fraunces/600.css';
+@import '@fontsource/inter/400.css';
+@import '@fontsource/inter/500.css';
+@import '@fontsource/inter/600.css';
+
+/* Design language: current-batch YC minimalism (ref: moss.dev, pavoot.com).
+   Pure white surfaces, near-black ink, editorial serif display, Inter body,
+   uppercase micro-labels, black pill buttons, hairline borders, one muted
+   rose accent used sparingly. */
+:root {
+  --stage: #fafaf9;
+  --bg: #ffffff;
+  --ink: #111110;
+  --ink-soft: #6e6a67;
+  --line: #e8e5e2;
+  --accent: #a85d6e;
+  --accent-soft: #f6ecee;
+  --good: #5b8a6f;
+  --good-soft: #eaf2ed;
+  --warn: #b98a4a;
+  --warn-soft: #f7f0e3;
+  --alert: #b04a4a;
+  --alert-soft: #f8e9e9;
+  --radius: 16px;
+  --font-display: 'Fraunces', Georgia, serif;
+  --font-body: 'Inter', system-ui, sans-serif;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  font-family: var(--font-body);
+  color: var(--ink);
+  background:
+    radial-gradient(1200px 600px at 80% -10%, rgba(168, 93, 110, 0.05), transparent 60%),
+    radial-gradient(900px 500px at -10% 110%, rgba(91, 138, 111, 0.05), transparent 60%),
+    var(--stage);
+  -webkit-font-smoothing: antialiased;
+  font-size: 15px;
+  line-height: 1.55;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  line-height: 1.15;
+}
+
+/* ---- Stage & device ---- */
+.stage {
+  min-height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 28px 12px;
+}
+
+.device {
+  width: 430px;
+  max-width: 100%;
+  height: min(860px, calc(100vh - 56px));
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 28px;
+  box-shadow: 0 24px 60px rgba(17, 17, 16, 0.07);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  position: relative;
+}
+
+@media (max-width: 500px) {
+  .stage {
+    padding: 0;
+  }
+  .device {
+    height: 100vh;
+    height: 100dvh;
+    border-radius: 0;
+    border: none;
+    box-shadow: none;
+  }
+}
+
+.screen {
+  flex: 1;
+  overflow-y: auto;
+  padding: 26px 22px 100px;
+  scrollbar-width: none;
+}
+.screen::-webkit-scrollbar {
+  display: none;
+}
+
+/* ---- Micro-label eyebrow ---- */
+.eyebrow {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+.eyebrow.accent {
+  color: var(--accent);
+}
+
+/* ---- Bottom nav ---- */
+.tabbar {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(14px);
+  border-top: 1px solid var(--line);
+  padding: 10px 10px calc(12px + env(safe-area-inset-bottom));
+}
+
+.tabbar a {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  text-decoration: none;
+  color: var(--ink-soft);
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+}
+
+.tabbar a.active {
+  color: var(--ink);
+}
+
+.tabbar svg {
+  width: 21px;
+  height: 21px;
+}
+
+/* ---- Shared components ---- */
+.card {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 18px;
+  margin-bottom: 12px;
+}
+
+.card h3 {
+  font-size: 17px;
+  margin-bottom: 5px;
+}
+
+.muted {
+  color: var(--ink-soft);
+  font-size: 13.5px;
+  line-height: 1.55;
+}
+
+.pill {
+  display: inline-block;
+  padding: 3px 11px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+.pill.info {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.pill.good {
+  background: var(--good-soft);
+  color: var(--good);
+}
+.pill.warn {
+  background: var(--warn-soft);
+  color: var(--warn);
+}
+.pill.alert {
+  background: var(--alert-soft);
+  color: var(--alert);
+}
+.pill.outline {
+  background: transparent;
+  border: 1px solid var(--line);
+  color: var(--ink-soft);
+}
+
+.btn {
+  display: inline-block;
+  border: none;
+  border-radius: 999px;
+  padding: 12px 22px;
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  background: var(--ink);
+  color: #fff;
+  text-decoration: none;
+  text-align: center;
+}
+.btn.secondary {
+  background: transparent;
+  color: var(--ink);
+  border: 1px solid var(--line);
+}
+
+.page-title {
+  font-size: 28px;
+  margin-bottom: 2px;
+}
+.page-sub {
+  color: var(--ink-soft);
+  font-size: 13.5px;
+  margin-bottom: 20px;
+}
+
+.divider {
+  border: none;
+  border-top: 1px solid var(--line);
+  margin: 18px 0;
+}
+
+.source-badge {
+  position: absolute;
+  top: 14px;
+  right: 18px;
+  z-index: 5;
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  background: rgba(255, 255, 255, 0.9);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 3px 10px;
+}
+.source-badge.live {
+  color: var(--good);
+  border-color: var(--good-soft);
+}
