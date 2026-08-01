@@ -105,17 +105,66 @@ function CapturedFrame({ sizeCm }: { sizeCm: number }) {
   );
 }
 
+// Minimal white line-art diagrams shown with each spoken setup step.
+const stroke = { stroke: 'rgba(255,255,255,0.85)', strokeWidth: 2, fill: 'none', strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const };
+
+function CradleDiagram() {
+  return (
+    <svg width="150" height="120" viewBox="0 0 150 120" aria-hidden="true">
+      {/* phone, sliding down */}
+      <g className="setup-slide">
+        <rect x="55" y="6" width="40" height="66" rx="8" {...stroke} />
+        <line x1="68" y1="16" x2="82" y2="16" {...stroke} strokeWidth={1.5} opacity={0.6} />
+        <line x1="75" y1="34" x2="75" y2="46" {...stroke} strokeWidth={1.5} opacity={0.35} />
+      </g>
+      {/* guide arrows */}
+      <g opacity={0.55}>
+        <line x1="38" y1="52" x2="38" y2="72" {...stroke} strokeWidth={1.5} />
+        <path d="M33 66 L38 73 L43 66" {...stroke} strokeWidth={1.5} />
+        <line x1="112" y1="52" x2="112" y2="72" {...stroke} strokeWidth={1.5} />
+        <path d="M107 66 L112 73 L117 66" {...stroke} strokeWidth={1.5} />
+      </g>
+      {/* cradle dock */}
+      <path d="M44 86 L44 104 Q44 112 52 112 L98 112 Q106 112 106 104 L106 86" {...stroke} />
+      <path d="M38 86 L112 86" {...stroke} opacity={0.5} />
+      {/* probe lens */}
+      <path d="M66 112 Q75 120 84 112" {...stroke} opacity={0.7} />
+    </svg>
+  );
+}
+
+function PatchDiagram() {
+  return (
+    <svg width="170" height="120" viewBox="0 0 170 120" aria-hidden="true">
+      {/* lower torso, front view */}
+      <path d="M40 6 Q46 34 36 58 Q28 78 44 96 Q58 110 85 114 Q112 110 126 96 Q142 78 134 58 Q124 34 130 6" {...stroke} />
+      {/* navel */}
+      <circle cx="85" cy="38" r="2.4" fill="rgba(255,255,255,0.7)" stroke="none" />
+      {/* hip line */}
+      <path d="M48 76 Q85 88 122 76" {...stroke} strokeWidth={1.3} opacity={0.4} strokeDasharray="3 5" />
+      {/* target zone: low, her left side (viewer right) */}
+      <g className="zone-pulse">
+        <ellipse cx="104" cy="66" rx="21" ry="14" stroke="var(--accent)" strokeWidth={1.8} fill="none" strokeDasharray="4 5" />
+        <rect x="96" y="59" width="16" height="14" rx="4" stroke="var(--accent)" strokeWidth={1.6} fill="rgba(168,93,110,0.25)" />
+      </g>
+    </svg>
+  );
+}
+
+const SETUP_DIAGRAMS = [CradleDiagram, PatchDiagram];
+
 // Spoken setup instructions over the dark panel, before imaging starts.
 function SetupPanel({ step, text }: { step: number; text: string }) {
+  const Diagram = SETUP_DIAGRAMS[Math.min(step, SETUP_DIAGRAMS.length - 1)];
   return (
     <div
       style={{
-        height: 260,
+        height: 320,
         display: 'flex',
         flexDirection: 'column',
         alignItems: 'center',
         justifyContent: 'center',
-        gap: 14,
+        gap: 12,
         padding: '0 34px',
         textAlign: 'center',
       }}
@@ -130,10 +179,11 @@ function SetupPanel({ step, text }: { step: number; text: string }) {
       >
         GETTING READY · {step + 1} OF {SETUP.length}
       </div>
+      <Diagram />
       <em
         style={{
           fontFamily: 'var(--font-display)',
-          fontSize: 17,
+          fontSize: 15.5,
           lineHeight: 1.45,
           color: 'rgba(255,255,255,0.92)',
         }}
@@ -297,7 +347,17 @@ export default function Scan() {
         }}
       >
         {phase === 'idle' && (
-          <div style={{ height: 260, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+          <div
+            style={{
+              height: 320,
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: 18,
+            }}
+          >
+            <CradleDiagram />
             <button
               className="btn secondary"
               style={{ color: '#fff', borderColor: 'rgba(255,255,255,0.35)' }}

@@ -310,3 +310,30 @@ h3 {
 .live-blink {
   animation: live-blink 1.4s ease-in-out infinite;
 }
+
+/* Setup diagrams: phone gently slides into the cradle; target zone pulses */
+@keyframes setup-slide {
+  0%,
+  100% {
+    transform: translateY(-7px);
+  }
+  50% {
+    transform: translateY(5px);
+  }
+}
+.setup-slide {
+  animation: setup-slide 2.4s ease-in-out infinite;
+}
+
+@keyframes zone-pulse {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+.zone-pulse {
+  animation: zone-pulse 1.8s ease-in-out infinite;
+}

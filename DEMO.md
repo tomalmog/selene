@@ -22,12 +22,12 @@
 
 | Time | Shot | Say |
 |------|------|-----|
-| 0:00–0:10 | Today screen (Day 28, "One thing needs attention.") | "This is Selene, continuous health monitoring for women. Maya scans herself daily with a phone ultrasound. Selene reads every result against HER baseline." |
-| 0:10–0:25 | Trends screen, point at cyst chart | "Six months of home scans. The green cysts? Normal. They come and go with her cycle. Doctors can't tell them apart from one scan. Selene watches them over time." |
-| 0:25–0:35 | Same chart, trace the red line | "This one is different. It survived her period and kept growing. The standard of care is 'come back in 3 months.' Selene caught it in June." |
-| 0:35–0:45 | Insights alert card → tap Prepare doctor visit | "Selene explains it calmly, and only sends her to the doctor when it actually matters." |
-| 0:45–0:55 | Report screen scroll | "It generates a referral report, 6 months of context instead of one snapshot, every data point a FHIR observation living in Medplum." |
-| 0:55–1:00 | Check-in save screen ("Saved to your record.") | "Selene. Understand your body. Built on Medplum." |
+| 0:00–0:18 | Scan tab: tap Start guided scan. LET THE APP'S OWN VOICE PLAY (sound on): setup diagrams → spoken steering → capture with calipers | Only one line from you, over the intro: "This is Selene. A phone ultrasound, and an agent that talks you through scanning yourself at home." Then let Selene's voice carry it. |
+| 0:18–0:30 | Trends screen, point at cyst chart | "Six months of home scans. The green cysts? Normal. They come and go with her cycle. Doctors can't tell them apart from one scan. Selene watches them over time." |
+| 0:30–0:38 | Same chart, trace the red line | "This one is different. It survived her period and kept growing. The standard of care is 'come back in 3 months.' Selene caught it in June." |
+| 0:38–0:46 | Insights alert card → tap Prepare doctor visit | "Selene explains it calmly, and only sends her to the doctor when it actually matters." |
+| 0:46–0:55 | Report screen scroll | "It generates a referral report, 6 months of context instead of one snapshot, every data point a FHIR observation living in Medplum." |
+| 0:55–1:00 | Scan save screen (flag raised card) | "Selene. Understand your body. Built on Medplum and Deepgram." |
 
 Post UNLISTED→PUBLIC on YouTube ASAP. People's Choice counts views at 5:00pm.
 
