@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
+import { scanSession } from '../lib/scanSession';
 import { useSelene } from '../lib/DataContext';
 import { findCystEpisodes, generateInsights, type CystEpisode, type Insight } from '../lib/analysis';
 import type { DayRecord } from '../lib/synthetic';
@@ -177,7 +178,7 @@ export default function Today() {
 
       <div style={{ flex: 1 }} />
       <Link to="/scan" className="btn" style={{ display: 'block', marginTop: 6 }}>
-        Start today's scan
+        {scanSession.completed ? "Review today's scan" : "Start today's scan"}
       </Link>
     </div>
   );

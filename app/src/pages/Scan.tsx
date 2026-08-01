@@ -1,19 +1,27 @@
-import { useEffect, useState, type CSSProperties } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { Link } from 'react-router-dom';
 import type { Observation } from '@medplum/fhirtypes';
 import { medplum } from '../lib/data';
 import { useSelene } from '../lib/DataContext';
 import { runCystWatch, type CystWatchResult } from '../lib/cystWatch';
+import { ensureAudio, speak } from '../lib/voice';
+import { scanSession } from '../lib/scanSession';
 import LiveScanView from '../components/LiveScanView';
 
 const SELENE = 'https://selene.health/codes';
 const SYMPTOMS = ['cramping', 'bloating', 'left-side ache', 'right-side ache', 'fatigue', 'headache'];
 
+// Spoken by the agent (Deepgram TTS) while shown on screen.
+const SETUP = [
+  'Welcome back. Slide your phone into the cradle until it clicks.',
+  'Apply the gel patch low on your abdomen, just above your hip line, and lie back comfortably.',
+];
+
 const GUIDANCE = [
-  'Gel on. Place the phone low on your left side.',
-  'Point it a little to the left…',
-  'Good. Now angle toward the middle…',
-  'Tilt up slightly. Hold still…',
+  'Place the device low on your left side.',
+  'Point it a little to the left.',
+  'Good. Now angle toward the middle.',
+  'Tilt up slightly. Hold still.',
   'There. Capturing.',
 ];
 
@@ -35,11 +43,8 @@ const PROBES: { name: string; pill: string; pillClass: string; caption?: string 
   { name: 'Clarius PAL HD3', pill: 'coming soon', pillClass: 'outline' },
 ];
 
-type ScanState = 'idle' | 'scanning' | 'captured';
+type Phase = 'idle' | 'setup' | 'scanning' | 'captured';
 
-// The captured still is a real transvaginal ultrasound of a left ovarian cyst
-// (James Heilman, MD, Wikimedia Commons, CC BY-SA 4.0) with Selene's
-// measurement overlay drawn on top.
 const monoLabel: CSSProperties = {
   position: 'absolute',
   fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace',
@@ -70,6 +75,8 @@ function Caliper({ x, y }: { x: string; y: string }) {
   );
 }
 
+// Real transvaginal ultrasound still (James Heilman, MD, Wikimedia Commons,
+// CC BY-SA 4.0) with Selene's measurement overlay.
 function CapturedFrame({ sizeCm }: { sizeCm: number }) {
   return (
     <div style={{ position: 'relative' }}>
@@ -91,17 +98,48 @@ function CapturedFrame({ sizeCm }: { sizeCm: number }) {
           borderTop: '1.5px dotted #e8d44d',
         }}
       />
-      <div
-        style={{
-          ...monoLabel,
-          left: '38%',
-          top: '46%',
-          color: '#e8d44d',
-          fontSize: 11,
-        }}
-      >
+      <div style={{ ...monoLabel, left: '38%', top: '46%', color: '#e8d44d', fontSize: 11 }}>
         D {sizeCm.toFixed(2)} cm
       </div>
+    </div>
+  );
+}
+
+// Spoken setup instructions over the dark panel, before imaging starts.
+function SetupPanel({ step, text }: { step: number; text: string }) {
+  return (
+    <div
+      style={{
+        height: 260,
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+        justifyContent: 'center',
+        gap: 14,
+        padding: '0 34px',
+        textAlign: 'center',
+      }}
+    >
+      <div
+        style={{
+          fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace',
+          fontSize: 10,
+          letterSpacing: '0.1em',
+          color: 'rgba(255,255,255,0.55)',
+        }}
+      >
+        GETTING READY · {step + 1} OF {SETUP.length}
+      </div>
+      <em
+        style={{
+          fontFamily: 'var(--font-display)',
+          fontSize: 17,
+          lineHeight: 1.45,
+          color: 'rgba(255,255,255,0.92)',
+        }}
+      >
+        {text}
+      </em>
     </div>
   );
 }
@@ -109,21 +147,15 @@ function CapturedFrame({ sizeCm }: { sizeCm: number }) {
 export default function Scan() {
   const selene = useSelene();
   const [picked, setPicked] = useState<string[]>([]);
-  const [scan, setScan] = useState<ScanState>('idle');
+  const [phase, setPhase] = useState<Phase>(scanSession.completed ? 'captured' : 'idle');
   const [line, setLine] = useState(0);
   const [saving, setSaving] = useState(false);
-  const [savedCount, setSavedCount] = useState<number | null>(null);
-  const [watch, setWatch] = useState<CystWatchResult | null>(null);
+  const [savedCount, setSavedCount] = useState<number | null>(scanSession.savedCount);
+  const [watch, setWatch] = useState<CystWatchResult | null>(scanSession.watch);
+  const runRef = useRef(0);
 
-  // Advance the voice-guidance caption every ~1.8s, then freeze the frame.
-  useEffect(() => {
-    if (scan !== 'scanning') return;
-    const t = setTimeout(() => {
-      if (line < GUIDANCE.length - 1) setLine(line + 1);
-      else setScan('captured');
-    }, 1800);
-    return () => clearTimeout(t);
-  }, [scan, line]);
+  // Cancel any in-flight guided sequence when the user leaves the tab.
+  useEffect(() => () => void (runRef.current += 1), []);
 
   if (!selene) return null;
   const { data, today } = selene;
@@ -134,9 +166,26 @@ export default function Scan() {
   const toggle = (s: string) =>
     setPicked((p) => (p.includes(s) ? p.filter((x) => x !== s) : [...p, s]));
 
-  const startScan = () => {
-    setLine(0);
-    setScan('scanning');
+  const startScan = async () => {
+    ensureAudio();
+    const run = ++runRef.current;
+    setPhase('setup');
+    for (let i = 0; i < SETUP.length; i++) {
+      if (runRef.current !== run) return;
+      setLine(i);
+      await speak(SETUP[i]);
+    }
+    if (runRef.current !== run) return;
+    setPhase('scanning');
+    for (let i = 0; i < GUIDANCE.length; i++) {
+      if (runRef.current !== run) return;
+      setLine(i);
+      await speak(GUIDANCE[i]);
+      await new Promise((r) => setTimeout(r, 250));
+    }
+    if (runRef.current !== run) return;
+    setPhase('captured');
+    void speak(`Left ovary captured. Measured at ${scanSize.toFixed(1)} centimeters.`);
   };
 
   const save = async () => {
@@ -150,7 +199,7 @@ export default function Scan() {
       code: { coding: [{ system: SELENE, code: 'symptom', display: 'Reported symptom' }], text: 'Reported symptom' },
       valueString: s,
     }));
-    if (scan === 'captured') {
+    if (phase === 'captured') {
       obs.push({
         resourceType: 'Observation',
         status: 'final',
@@ -166,18 +215,23 @@ export default function Scan() {
       });
     }
     try {
+      let watchResult: CystWatchResult | null = null;
       if (data.source === 'medplum' && data.patientId) {
         await Promise.all(obs.map((o) => medplum.createResource(o)));
-        if (scan === 'captured') {
+        if (phase === 'captured') {
           // The agentic step: re-classify this cyst's full history and, if the
           // pattern is concerning, raise a Flag + draft referral in Medplum.
-          setWatch(await runCystWatch(medplum, data.patientId, 'left').catch(() => null));
+          watchResult = await runCystWatch(medplum, data.patientId, 'left').catch(() => null);
         }
       } else {
         await new Promise((r) => setTimeout(r, 900));
-        setWatch({ flagged: true, alreadyFlagged: false });
+        watchResult = { flagged: true, alreadyFlagged: false };
       }
+      setWatch(watchResult);
       setSavedCount(obs.length);
+      scanSession.completed = true;
+      scanSession.savedCount = obs.length;
+      scanSession.watch = watchResult;
     } finally {
       setSaving(false);
     }
@@ -195,6 +249,8 @@ export default function Scan() {
           {data.source === 'medplum' ? ' written to Medplum' : ' recorded'}. LOINC-coded, cycle-tagged,
           and part of your permanent longitudinal record.
         </p>
+        <CapturedFrame sizeCm={scanSize} />
+        <div style={{ height: 12 }} />
         {watch?.flagged ? (
           <div className="card" style={{ borderColor: 'var(--alert)' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
@@ -230,7 +286,7 @@ export default function Scan() {
       <h1 className="page-title">
         Today's <em>scan</em>.
       </h1>
-      <p className="page-sub">Guided, two minutes, from your couch.</p>
+      <p className="page-sub">Guided by voice, two minutes, from your couch.</p>
 
       <div
         style={{
@@ -240,7 +296,7 @@ export default function Scan() {
           marginBottom: 10,
         }}
       >
-        {scan === 'idle' && (
+        {phase === 'idle' && (
           <div style={{ height: 260, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
             <button
               className="btn secondary"
@@ -251,11 +307,12 @@ export default function Scan() {
             </button>
           </div>
         )}
-        {scan === 'scanning' && <LiveScanView step={line} caption={GUIDANCE[line]} />}
-        {scan === 'captured' && <CapturedFrame sizeCm={scanSize} />}
+        {phase === 'setup' && <SetupPanel step={line} text={SETUP[line]} />}
+        {phase === 'scanning' && <LiveScanView step={line} caption={GUIDANCE[line]} />}
+        {phase === 'captured' && <CapturedFrame sizeCm={scanSize} />}
       </div>
 
-      {scan === 'captured' && (
+      {phase === 'captured' && (
         <div
           style={{
             display: 'flex',
@@ -307,38 +364,35 @@ export default function Scan() {
           display: 'block',
           width: '100%',
           marginBottom: 12,
-          opacity: picked.length === 0 && scan !== 'captured' ? 0.4 : 1,
+          opacity: picked.length === 0 && phase !== 'captured' ? 0.4 : 1,
         }}
-        disabled={saving || (picked.length === 0 && scan !== 'captured')}
+        disabled={saving || (picked.length === 0 && phase !== 'captured')}
         onClick={save}
       >
         {saving ? 'Saving to your record…' : 'Save to my record'}
       </button>
 
       <div className="card">
-        <h3>Set up your scanner.</h3>
-        <div style={{ marginTop: 8, display: 'flex', flexDirection: 'column', gap: 12 }}>
-          {SETUP_STEPS.map((step, i) => (
-            <div key={step} style={{ display: 'flex', alignItems: 'baseline', gap: 14 }}>
-              <span
-                style={{
-                  fontFamily: 'var(--font-display)',
-                  fontSize: 22,
-                  lineHeight: 1,
-                  minWidth: 16,
-                }}
-              >
+        <div className="eyebrow" style={{ marginBottom: 10 }}>
+          SET UP YOUR SCANNER
+        </div>
+        <div style={{ display: 'grid', gap: 10 }}>
+          {SETUP_STEPS.map((s, i) => (
+            <div key={s} style={{ display: 'flex', gap: 12, alignItems: 'baseline' }}>
+              <span style={{ fontFamily: 'var(--font-display)', fontSize: 18, color: 'var(--accent)' }}>
                 {i + 1}
               </span>
-              <span className="muted">{step}</span>
+              <span style={{ fontSize: 14 }}>{s}</span>
             </div>
           ))}
         </div>
       </div>
 
       <div className="card">
-        <div className="eyebrow">WORKS WITH</div>
-        <div style={{ marginTop: 10, display: 'flex', flexDirection: 'column', gap: 12 }}>
+        <div className="eyebrow" style={{ marginBottom: 10 }}>
+          WORKS WITH
+        </div>
+        <div style={{ display: 'grid', gap: 12 }}>
           {PROBES.map((p) => (
             <div key={p.name}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
