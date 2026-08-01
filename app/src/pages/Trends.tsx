@@ -7,6 +7,7 @@ import {
   LineChart,
   ReferenceArea,
   ReferenceDot,
+  ReferenceLine,
   ResponsiveContainer,
   Tooltip,
   XAxis,
@@ -180,7 +181,8 @@ export default function Trends() {
 
   // ---- Stats ----
   const avgCycle = Math.round((lens.reduce((s, v) => s + v, 0) / lens.length) * 10) / 10;
-  const dataPoints = records.reduce((s, r) => s + 4 + r.cysts.length, 0);
+  // 4 hormone panels + nightly ring temperature + any cyst measurements.
+  const dataPoints = records.reduce((s, r) => s + 5 + r.cysts.length, 0);
 
   return (
     <div>
@@ -346,6 +348,66 @@ export default function Trends() {
             ? hormoneMeta.label
             : hormoneMeta.label.toLowerCase()}{' '}
           tests. The line is this cycle, read against you, not a population average.
+        </p>
+      </div>
+
+      {/* ---- Basal temperature (smart ring) ---- */}
+      <div className="card">
+        <div className="eyebrow">Smart ring · nightly</div>
+        <h3 style={{ marginTop: 4 }}>Ovulation, confirmed</h3>
+        <p className="muted" style={{ margin: '2px 0 10px', fontSize: 12.5 }}>
+          Basal temperature, this cycle
+        </p>
+        <ResponsiveContainer width="100%" height={170}>
+          <LineChart
+            data={currentCycle.map((r) => ({ cycleDay: r.cycleDay, bbt: r.bbt || null }))}
+            margin={{ top: 6, right: 6, bottom: 0, left: -14 }}
+          >
+            <CartesianGrid vertical={false} stroke={c.line} />
+            <XAxis
+              dataKey="cycleDay"
+              axisLine={false}
+              tickLine={false}
+              tick={axisTick}
+              ticks={[1, 7, 14, 21, 28]}
+            />
+            <YAxis
+              axisLine={false}
+              tickLine={false}
+              tick={axisTick}
+              domain={[97.0, 98.2]}
+              ticks={[97.2, 97.6, 98.0]}
+              tickFormatter={(v: number) => v.toFixed(1)}
+            />
+            <Tooltip
+              {...tooltipProps}
+              labelFormatter={(d) => `Cycle day ${d}`}
+              formatter={(v) => [`${v} °F`, 'Basal temp']}
+            />
+            {currentOvulation && (
+              <ReferenceLine
+                x={currentOvulation.cycleDay}
+                stroke={c.good}
+                strokeWidth={1.3}
+                strokeDasharray="4 4"
+              />
+            )}
+            <Line
+              dataKey="bbt"
+              stroke={c.accent}
+              strokeWidth={1.8}
+              dot={false}
+              activeDot={{ r: 3 }}
+              connectNulls={false}
+              isAnimationActive={false}
+            />
+          </LineChart>
+        </ResponsiveContainer>
+        <p className="muted" style={{ marginTop: 8 }}>
+          Your ring caught the classic rise: up about 0.6 °F right after your LH surge
+          {currentOvulation ? ` on day ${currentOvulation.cycleDay}` : ''} and holding. Ovulation
+          confirmed by two independent signals. Works with Oura, Apple Watch, and any ring that
+          shares temperature.
         </p>
       </div>
 

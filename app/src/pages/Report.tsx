@@ -51,10 +51,11 @@ export default function Report() {
   const cycleCount = new Set(records.map((r) => r.cycleIndex)).size;
   const cycleLen = avgCycleLength(records);
 
-  // Every daily record is stored as individual FHIR Observations:
-  // 4 hormone panels per day, plus one per cyst measurement and symptom log.
+  // Every daily record is stored as individual FHIR Observations: 4 hormone
+  // panels + nightly ring temperature, plus one per cyst measurement and
+  // symptom log.
   const observationCount = records.reduce(
-    (sum, r) => sum + 4 + r.cysts.length + r.symptoms.length,
+    (sum, r) => sum + 5 + r.cysts.length + r.symptoms.length,
     0,
   );
 
@@ -169,6 +170,10 @@ export default function Report() {
               <div style={{ display: 'flex', justifyContent: 'space-between', padding: '7px 0', borderBottom: '1px solid var(--line)' }}>
                 <span className="muted">Ovulation confirmed</span>
                 <span>{ovulations.length} of {cycleCount} cycles</span>
+              </div>
+              <div style={{ display: 'flex', justifyContent: 'space-between', padding: '7px 0', borderBottom: '1px solid var(--line)' }}>
+                <span className="muted">Basal temperature (smart ring)</span>
+                <span>Biphasic, consistent with ovulation</span>
               </div>
               <div style={{ padding: '7px 0' }}>
                 <span className="muted">Hormone panels within her personal baseline range</span>

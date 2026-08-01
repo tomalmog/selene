@@ -15,6 +15,7 @@ export interface DayRecord {
   lh: number; // IU/L
   fsh: number; // IU/L
   progesterone: number; // ng/mL
+  bbt: number; // °F, basal body temperature from smart ring
   symptoms: string[];
   cysts: CystReading[];
 }
@@ -29,9 +30,25 @@ function makeRng(seed: number) {
 }
 
 const rng = makeRng(20260801);
+// Separate stream for BBT so adding it doesn't shift the existing sequences
+// (the seeded Medplum data and the local fallback must stay identical).
+const bbtRng = makeRng(19970314);
 
 function noise(value: number, pct: number): number {
   return value * (1 + (rng() * 2 - 1) * pct);
+}
+
+// Classic biphasic basal body temperature: ~97.3°F follicular, a ~0.55°F rise
+// in the two days after ovulation (progesterone), falling back at menses.
+function basalTemp(cycleDay: number, cycleLen: number): number {
+  const ovulationDay = Math.round((13 / 28) * cycleLen);
+  let base = 97.3;
+  if (cycleDay > ovulationDay) {
+    const ramp = Math.min(1, (cycleDay - ovulationDay) / 2);
+    base += 0.55 * ramp;
+  }
+  if (cycleDay >= cycleLen - 1 || cycleDay <= 1) base = 97.35;
+  return Math.round((base + (bbtRng() * 2 - 1) * 0.1) * 100) / 100;
 }
 
 // Rough physiological hormone shapes across a cycle, normalized to cycle length.
@@ -127,6 +144,7 @@ export function generateHistory(): DayRecord[] {
         cycleDay: d,
         menses,
         ...h,
+        bbt: basalTemp(d, len),
         symptoms,
         cysts,
       });

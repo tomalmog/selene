@@ -29,6 +29,7 @@ function blankDay(date: string): DayRecord {
     lh: 0,
     fsh: 0,
     progesterone: 0,
+    bbt: 0,
     symptoms: [],
     cysts: [],
   };
@@ -49,6 +50,9 @@ function applyObservation(day: DayRecord, obs: Observation, cystTs: Map<string, 
       break;
     case '2839-9':
       day.progesterone = value ?? 0;
+      break;
+    case '8310-5':
+      day.bbt = value ?? 0;
       break;
     case 'cycle-day': {
       day.cycleDay = obs.valueInteger ?? 0;

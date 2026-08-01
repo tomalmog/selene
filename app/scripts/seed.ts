@@ -33,6 +33,12 @@ function dayToObservations(patientRef: string, r: DayRecord): Observation[] {
   });
 
   out.push(
+    obs(
+      patientRef,
+      r.date,
+      { system: LOINC, code: '8310-5', display: 'Basal body temperature' },
+      { ...qty(r.bbt, '°F'), method: { text: 'Smart ring, nightly basal (Selene)' } },
+    ),
     obs(patientRef, r.date, { system: LOINC, code: '2243-4', display: 'Estradiol' }, qty(r.estradiol, 'pg/mL')),
     obs(patientRef, r.date, { system: LOINC, code: '10501-5', display: 'Luteinizing hormone' }, qty(r.lh, 'IU/L')),
     obs(patientRef, r.date, { system: LOINC, code: '15067-2', display: 'Follitropin (FSH)' }, qty(r.fsh, 'IU/L')),
@@ -123,6 +129,31 @@ async function main() {
   let patient = await medplum.searchOne('Patient', {
     identifier: `${IDENTIFIER_SYSTEM}|${PATIENT_IDENTIFIER}`,
   });
+
+  if (patient && process.argv.includes('--bbt-only')) {
+    // Additive: backfill only the smart-ring temperature series, no wipe.
+    const patientRef = `Patient/${patient.id}`;
+    const bbtObs = generateHistory()
+      .flatMap((r) => dayToObservations(patientRef, r))
+      .filter((o) => o.code?.coding?.[0]?.code === '8310-5');
+    console.log(`Uploading ${bbtObs.length} BBT observations…`);
+    for (let i = 0; i < bbtObs.length; i += 100) {
+      await executeBatchWithRetry(
+        medplum,
+        bbtObs.slice(i, i + 100).map((resource) => ({
+          resource,
+          request: { method: 'POST' as const, url: 'Observation' },
+        })),
+      );
+      console.log(`  ${Math.min(i + 100, bbtObs.length)}/${bbtObs.length}`);
+    }
+    const count = await medplum.search('Observation', {
+      subject: patientRef,
+      _summary: 'count',
+    });
+    console.log(`Done. Server now has ${count.total} observations.`);
+    return;
+  }
 
   if (patient && process.argv.includes('--force')) {
     console.log('Deleting existing demo observations…');
